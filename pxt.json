@@ -1,0 +1,27 @@
+{
+    "name": "cryptid-clash",
+    "version": "0.1.0",
+    "description": "Two-player cryptid battles on one device. A companion to Cryptid Hunters.",
+    "dependencies": {
+        "device": "*"
+    },
+    "files": [
+        "rules.ts",
+        "data.ts",
+        "engine.ts",
+        "art.ts",
+        "tunes.ts",
+        "ui.ts",
+        "main.ts",
+        "README.md"
+    ],
+    "public": true,
+    "targetVersions": {
+        "target": "4.1.34",
+        "targetId": "arcade"
+    },
+    "supportedTargets": [
+        "arcade"
+    ],
+    "preferredEditor": "tsprj"
+}

@@ -1,0 +1,22 @@
+name: Engine tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Engine tests
+        working-directory: tools
+        run: |
+          npm install
+          npm test
+      - name: Balance check
+        working-directory: tools
+        run: node simulate.js 5000

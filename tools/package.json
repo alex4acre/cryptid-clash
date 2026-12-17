@@ -1,0 +1,12 @@
+{
+  "name": "cryptid-clash-tools",
+  "private": true,
+  "description": "Node-only checks for the Cryptid Clash engine. Not part of the MakeCode project.",
+  "scripts": {
+    "test": "node test.js",
+    "simulate": "node simulate.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

@@ -18,31 +18,19 @@ namespace Data {
     export function roster(): Species[] {
         if (cache) return cache
         cache = [
-            new Species("mothman", "Mothman", "Mothman", CType.Sky, Rarity.Uncommon, 110, 9, [
-                m("Wing Slash", 24, 95, Effect.None),
-                m("Red Stare", 12, 100, Effect.Rattle),
-                m("Night Dive", 38, 75, Effect.None),
-                evade("Rapid Escape")
-            ]),
             new Species("thunderbird", "Thunderbird", "Thunderbird", CType.Sky, Rarity.Legendary, 120, 6, [
                 m("Talon Strike", 24, 95, Effect.None),
                 m("Wing Gust", 16, 100, Effect.First),
                 m("Thunderclap", 44, 80, Effect.Tired),
                 guard("Storm Shield")
             ]),
-            new Species("bigfoot", "Bigfoot", "Bigfoot", CType.Woods, Rarity.Common, 110, 4, [
+            new Species("bigfoot", "Bigfoot", "Bigfoot", CType.Woods, Rarity.Common, 105, 4, [
                 m("Big Swing", 24, 95, Effect.None),
                 m("Boulder Toss", 34, 75, Effect.None),
                 m("Ground Slam", 44, 80, Effect.Tired),
                 evade("Elusive")
             ]),
-            new Species("dogman", "Dogman", "Dogman", CType.Woods, Rarity.Rare, 130, 8, [
-                m("Claw Rush", 24, 95, Effect.None),
-                m("Pounce", 16, 100, Effect.First),
-                m("Territorial", 12, 100, Effect.Rattle),
-                m("Wild Lunge", 40, 85, Effect.Recoil)
-            ]),
-            new Species("yowie", "Yowie", "Yowie", CType.Woods, Rarity.Uncommon, 130, 4, [
+            new Species("yowie", "Yowie", "Yowie", CType.Woods, Rarity.Uncommon, 120, 4, [
                 m("Club Swing", 24, 95, Effect.None),
                 m("Rock Hurl", 34, 80, Effect.None),
                 m("Outback Roar", 12, 100, Effect.Rattle),

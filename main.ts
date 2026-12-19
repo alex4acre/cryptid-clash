@@ -15,7 +15,7 @@ function titleScreen() {
             for (let i = 0; i < 24; i++) img.setPixel((i * 41 + 7) % 160, (i * 29 + 3) % 60, i % 4 == 0 ? UI.MAUVE : UI.DARK)
             UI.bigCenter(img, "CRYPTID", 8, UI.GREEN, UI.DARK)
             UI.bigCenter(img, "CLASH", 28, UI.ORANGE, UI.DARK)
-            img.drawTransparentImage(Art.MOTHMAN, 4, 52)
+            img.drawTransparentImage(Art.THUNDERBIRD, 4, 52)
             img.drawTransparentImage(UI.flipped(Art.BIGFOOT), 124, 52)
             for (let i = 0; i < items.length; i++) {
                 const y = 60 + i * 12

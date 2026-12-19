@@ -209,6 +209,58 @@ namespace Art {
         . . f f f b b b f b b f f f . .
         . . . . f c c c f c c c . . . .
     `
+    export const YOWIE = img`
+        . . . . . . . . . . . . . f f f e f f f . . . . . . . . . . . .
+        . . . . . . . . . . . . f e e e d e e e f . . . . . . . . . . .
+        . . . . . . . . . . . f e d d d d d d d e f . . . . . . . . . .
+        . . . . . . . . . . f e d d d d d d d d d e f . . . . . . . . .
+        . . . . . . . . . . f e d d d d d d d d d e f . . . . . . . . .
+        . . . . . . . . . . f e d d d e e e d d d e f . . . . . . . . .
+        . . . . . . . . . f e d d d e f e f e d d d e f . . . . . . . .
+        . . . . . . . . . . f e d e e e e e e e d e f . . . . . . . . .
+        . . . . . . . . . . f e d d e f f f e d d e f . . . . . . . . .
+        . . . . . . . f f f f e d d d e e e d d d e f f f f . . . . . .
+        . . . . . . f e e e e d d d d d d d d d d d e e e e f . . . . .
+        . . . . . f e d d d d d d d d d d d d d d d d d d d e f . . . .
+        . . . . . f e d d d d d d d d d d d d d d d d d d d e f . . . .
+        . . . . f e d d d d d d d d d d d d d d d d d d d d d e f . . .
+        . . . . f e d d d d d e d d d d d d d d d d d d d d d e f . . .
+        . . . f e d d d d d d e d d d d d d d d e d d d d d d d e f . .
+        . . . f e d d d d d d d d d d d d d d d e d d d d d d d e f . .
+        . . f e d d d d d d d d d d d d d d d d d d d d d d d d d e f .
+        . . f e d d d e d d d d d d d d d d d d d d d d d e d d d e f .
+        . f e d d d d e d d d d d d d d d d d d d d d d d e d d d d e f
+        . f e d d d e e d d d d d d e d d d d d d d d d d e e d d d e f
+        . f e d d d e e d d d d d d e d d d d e d d d d d e e d d d e f
+        f e d d d d e f e d d d d d d d d d d e d d d d e f e d d d d e
+        f e d d d d e f f e d d d d d d d d d d d d d e f f e d d d d e
+        f e d d d d e f f e d d d d d d d d d d d d d e f f e d d d d e
+        f e d d d e f . f e d d e d d d d d d d d d d e f . f e d d d e
+        f e d d d e f . f e d d e d e e d e e d d e d e f . f e d d d e
+        f e d d d e f . f e d d d d e f e f e d d e d e f . f e d d d e
+        . f e e e f . . f e d d d d e f f f e d d d d e f . . f e e e f
+        . . f f f . . . f e d d d d e f . f e d d d d e f . . . f f f .
+        . . . . . . . . f e d d d d e f . f e d d d d e f . . . . . . .
+        . . . . . . . f e d d d d d e f . f e d d d d d e f . . . . . .
+    `
+    export const YOWIE_ICON = img`
+        . . . . . . f f e f . . . . . .
+        . . . . . f d d d d e . . . . .
+        . . . . . f d d d d d f . . . .
+        . . . . . e d e e e d f . . . .
+        . . . . f f d e f d d f f . . .
+        . . . e e d d d d d d e e f . .
+        . . f d d d d d d d d d d e . .
+        . . e d d d d d d d d d d d f .
+        . f d d d d d d d d d d d d e .
+        . e d d d d d d d d d d d d d f
+        f e d e d d d e d d d d d e d f
+        f d d f e d d d d d d d f e d d
+        f d d f f d d d d d d d f e d d
+        f d d f f d d e e e d d f f d d
+        . f f . f d d f f e d d f . f f
+        . . . . e d d f f e d d f . . .
+    `
     export const SKUNKAPE = img`
         . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
         . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
@@ -312,6 +364,58 @@ namespace Art {
         . . 6 6 6 7 7 7 f 7 7 7 7 7 7 f
         . . . . f 7 7 7 f 7 7 f f 7 7 f
         . . . . 6 6 6 6 f 6 6 6 f . . .
+    `
+    export const BUNYIP = img`
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . f . . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . f e f . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . f e f . f . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . f e f f e f f f . . .
+        . . . . . . . . . . . . . . . . . . . . . f e e e e e e e f . .
+        . . . . . . . . . . . . . . . . . . . . f e e e e e e e e e f .
+        . . . . . . . . . . . . . . . . . . . f e e e e e e 5 e e e e f
+        . . . . . . . . . . . . . . f . . . . f e e e e e e e e e e e f
+        . . . . . . . . f f f f f f e f f f f f e e e e e e e e e e e f
+        . . . . . . f f e e e e e e e e e e e e e e e e e e e e e e e f
+        . . . . . f e e e e e e e c e e e e e e e e e e e e e e e e e e
+        . . . . f e e e c c c c c c c c c c c e e e e e e e e e e e e e
+        . . . f e e e c c c c c c c c c c c c c e e e e e e e 1 e e 1 f
+        . . f e e e e e c c c c c c c c c c c e e e e e e e f 1 f f 1 .
+        . f e e e e e e e e e e e c e e e e e e e e e e e e f 1 . . 1 .
+        f e e e e e e e e e e e e e e e e e e e e e e e e f . 1 . . 1 .
+        . f e e e e e e e e e e e e e e e e e e e e e e e f . 1 . . . .
+        . . f f f e e e e e e e e e e e e e e e e e e e f . . . . . . .
+        . . . . . f e e e e e e e e e e e e e e e e e f . . . . . . . .
+        7 7 7 6 f e 7 7 7 e e e 7 7 7 e e e 7 7 7 e f 6 7 7 7 6 6 6 7 7
+        6 6 6 f e e e e e f f f f f e f f e e e e e f 6 6 6 6 6 6 6 6 6
+        6 6 6 f e e f f f 6 6 6 6 6 f 6 f e e e f f 6 6 6 6 6 6 6 6 6 6
+        6 6 f e f f 6 6 6 6 6 6 6 6 6 6 f e f f 6 6 6 6 6 6 6 6 6 6 6 6
+        6 6 6 f 6 6 6 7 7 7 7 6 6 6 6 6 6 f 6 7 7 7 7 6 6 6 6 6 6 6 6 7
+        6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6
+        6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6
+    `
+    export const BUNYIP_ICON = img`
+        . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . .
+        . . . . . . . . . . f . . . . .
+        . . . . . . . . . . f f f f . .
+        . . . . . . . . . . f e e e e .
+        . . . . . . . . . f e e e e e f
+        . . . f f f f e f f e e e e e f
+        . . f e e e c e e e e e e e e e
+        . f e e c c c c c c e e e 1 f 1
+        f e e e e e e e e e e e e 1 . 1
+        . f e e e e e e e e e e f . . .
+        7 7 f e e e e e e e e f 7 7 6 7
+        6 f e f f f f f f e f 6 6 6 6 6
+        6 f f 6 6 6 6 6 f f 6 6 6 6 6 6
+        6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6
     `
     export const NESSIE = img`
         . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
@@ -417,6 +521,58 @@ namespace Art {
         . f a a a a f . . . a a a a a f
         . f f f f a a f . f a f f f f .
     `
+    export const OGOPOGO = img`
+        . . . . . . . . . . . . . . . . . . . . . . . f 6 f . . . . . .
+        . . . . . . . . . . . . . . . . . . . f . . f 6 f . . . . . . .
+        . . . . . . . . . . . . . . . . . f f 6 f f 6 6 f . . . . . . .
+        . . . . . . . . . . . . . . . f f 6 6 6 6 6 6 f . . . . . . . .
+        . . . . . . . . . . . . . f f 6 6 6 f 6 6 6 6 6 f . . . . . . .
+        . . . . . . . . . . . . f 6 6 6 6 6 6 6 6 6 6 6 6 f . . . . . .
+        . . . . . . . . . . . . f f 6 6 6 6 6 6 6 6 6 6 6 f . . . . . .
+        . . . . . . . . . . . . f 6 6 6 6 6 6 6 6 6 6 6 6 6 f . . . . .
+        . . . . . . . . . . . . . f f 6 f f f 6 f f 6 6 6 6 f . . . . .
+        . . . . . . . . . . . . . . . f . . . f . . f 6 6 6 f . . . . .
+        . . . . . . . . . . . . . . . . . . . . . . f 6 6 6 6 f . . . .
+        . . . . . . . . . . . . . . . . . . . . . . f 6 6 6 6 f . . . .
+        . . . . . . . . . . . . . . . . . . . . . . f 6 7 7 6 f . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . f 6 6 6 f . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . f 6 6 6 f . . . .
+        . . . . . . . . . . . . . . . f f f f f f f . f 6 6 6 f . . . .
+        . . . . . . . . . . . . . . f 6 6 6 6 6 6 6 f f 6 6 6 f . . . .
+        . . . . f f f f f f f . . . f 6 6 6 6 6 6 6 f 6 6 6 6 f . . . .
+        . . . f 6 6 6 6 6 6 6 f . f 6 6 7 7 6 6 6 6 6 6 6 7 7 f . . . .
+        . . . f 6 6 6 6 6 6 6 f . f 6 6 6 6 f 6 6 6 6 6 6 6 6 f . . . .
+        . . f 6 6 7 7 6 6 6 6 6 f f 6 6 6 f f 6 6 6 6 6 6 6 6 f . . . .
+        . . f 6 6 6 6 f 6 6 6 6 f 6 6 6 6 f . f 6 6 6 6 6 6 6 f . . . .
+        . f 6 6 6 6 f . f 6 6 6 f 6 6 6 6 f . f 6 6 6 6 6 6 6 f . . . .
+        . f 6 6 6 6 f . f 6 6 6 f 6 6 6 f . . f 6 6 6 6 6 6 6 f . . . .
+        f 6 6 6 6 f . . f 6 6 6 6 6 6 6 f . . f 6 6 6 6 6 6 f . . . . .
+        9 9 9 6 6 f 9 9 9 6 6 6 9 9 9 6 f 8 9 9 9 6 6 6 9 9 9 8 8 8 9 9
+        f 6 6 6 f 8 8 8 8 f 6 6 6 6 6 f 8 8 8 8 f 6 6 6 6 6 f 8 8 8 8 8
+        f 6 6 6 f 8 8 8 8 f 6 6 6 6 6 f 8 8 8 8 f 6 6 6 6 6 f 8 8 8 8 8
+        8 f f f 8 8 8 8 8 8 f f f f f 8 8 8 8 8 8 f f f f f 8 8 8 8 8 8
+        8 8 8 8 8 8 8 9 9 9 9 8 8 8 8 8 8 8 8 9 9 9 9 8 8 8 8 8 8 8 8 9
+        8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+        8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+    `
+    export const OGOPOGO_ICON = img`
+        . . . . . . . . . . . f f . . .
+        . . . . . . . . f 6 f 6 . . . .
+        . . . . . . f 6 6 6 6 6 f . . .
+        . . . . . . f 6 6 6 6 6 6 . . .
+        . . . . . . . f f f f 6 6 f . .
+        . . . . . . . . . . . f 6 f . .
+        . . . . . . . . . . . f 7 f . .
+        . . . . . . . . f f f f 6 f . .
+        . . f f f . . f 6 6 6 f 6 f . .
+        . f 6 6 6 f f 6 7 6 6 6 6 f . .
+        . f 6 6 6 6 f 6 f f 6 6 6 f . .
+        f 6 6 f f 6 f 6 f f 6 6 6 f . .
+        9 6 f 9 6 6 6 6 f 9 6 6 6 f 8 9
+        f 6 f 8 f 6 6 f 8 8 f 6 6 f 8 8
+        8 f 8 8 8 f f 8 8 8 9 f f 8 8 8
+        8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+    `
     export const MOKELE = img`
         . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
         . . . . . . . . . . . . . . . . . . . . . . . . . . f f f . . .
@@ -521,6 +677,110 @@ namespace Art {
         . . . . . . . . . . . . . . . .
         . . . . . . . . . . . . . . . .
     `
+    export const NANDIBEAR = img`
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . c . c . c . c f c f . . . . . . . . . . .
+        . . . . . . . . . . . . f f f f f c c c e f . . f f f . . . . .
+        . . . . . . . . . . f f c c c c c c c c c e f f e e e f . . . .
+        . . . . . . . . . f c c c c c c c c c c c c e f e e e f f . . .
+        . . . . . . . . f e e c c c c c c c c e e e e e e e e e e f . .
+        . . . . . . . f e e e e c c e e e e e e e e e e e e e e e e f .
+        . . . . . . . f e e e e e e e e e e e e e e e e e e e 5 e e e f
+        . . . . . . f e e e e e e e e e e e e e e e e e e e e e e e e f
+        . . . . . f e e e e e e e e e e e e e e e e e e e e e e e e e e
+        . . . . . f e e e e e e e e e e e e e e e e e e e e e e e e e f
+        . . . . f e e e e e e e e e e e e e e e e e e e e e e e e e e e
+        . . . f e e e e e e e e e e e e e e e e e e e e f f e f 1 1 1 f
+        . . . f e e e e e e e e e e e e e e e e e e e e f . f . . . f .
+        . . . . f e e e e e e e e e e e e e e e e e e e f . . . . . . .
+        . . . . f e e e e e e e e e e e e e e e e e e e e f . . . . . .
+        . . . . . f e e e e e e e e e f f f e e e f e e e f . . . . . .
+        . . . . . f e e e f e e e f f . . f e e e f e e e f . . . . . .
+        . . . . . f e e e f e e e f . . . f e e e f e e e f . . . . . .
+        . . . . . f e e e f e e e f . . . f e e e f e e e f . . . . . .
+        . . . . . f e e e f e e e f . . . f e e e f e e e f . . . . . .
+        . . . . . f e e e f e e e f . . . f e e e f e e e f . . . . . .
+        . . . . . f e e e f e e e f . . . f e e e f e e e f . . . . . .
+        . . . . . f f f d f f f d f . . . f f f d f f f d f . . . . . .
+        . . . . . . f f f . f f f . . . . . f f f . f f f . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+    `
+    export const NANDIBEAR_ICON = img`
+        . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . .
+        . . . . . . . . . . . . . . . .
+        . . . . . . f f c c f . f . . .
+        . . . . . f c c c c c f e f . .
+        . . . . e e c c c e e e e e e .
+        . . . f e e e e e e e e e e e f
+        . . f e e e e e e e e e e e e e
+        . . e e e e e e e e e e f e e e
+        . . e e e e e e e e e e f . . .
+        . . f e e e e e f e e e f . . .
+        . . f e f e f . f e f e f . . .
+        . . f e f e f . f e f e f . . .
+        . . f e f e f . f e f e f . . .
+        . . . f f f f . . f f f f . . .
+        . . . . . . . . . . . . . . . .
+    `
+    export const YETI = img`
+        . . . . . . . . . . . . . f f f b f f f . . . . . . . . . . . .
+        . . . . . . . . . . . . f b b b 1 b b b f . . . . . . . . . . .
+        . . . . . . . . . . . f b 1 1 1 1 1 1 1 b f . . . . . . . . . .
+        . . . . . . . . . . f b 1 1 1 1 1 1 1 1 1 b f . . . . . . . . .
+        . . . . . . . . . f b 1 1 1 1 1 1 1 1 1 1 1 b f . . . . . . . .
+        . . . . . . . . . f b 1 1 1 9 9 9 9 9 1 1 1 b f . . . . . . . .
+        . . . . . . . . . f b 1 1 1 9 f 9 f 9 1 1 1 b f . . . . . . . .
+        . . . . . . . . . f b 1 1 9 9 9 9 9 9 9 1 1 b f . . . . . . . .
+        . . . . . . . . f f b 1 1 1 9 8 8 8 9 1 1 1 b f f . . . . . . .
+        . . . . . . . f b f f b 1 1 9 9 9 9 9 1 1 b f f b f . . . . . .
+        . . . . . . f b 1 b b 1 1 1 1 1 1 1 1 1 1 1 b b 1 b f . . . . .
+        . . . . . f b 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 b f . . . .
+        . . . . f b 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 b f . . .
+        . . . . f b 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 b f . . .
+        . . . f b 1 1 1 1 1 1 d 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 b f . .
+        . . f b 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 d 1 1 1 1 1 1 1 b f .
+        . . f b 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 b f .
+        . f b 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 b f
+        . f b 1 1 1 1 b 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 b 1 1 1 1 b f
+        f b 1 1 1 1 1 b 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 b 1 1 1 1 1 b
+        f b 1 1 1 1 b b 1 1 1 1 1 d 1 1 1 1 1 1 1 1 1 1 1 b b 1 1 1 1 b
+        f b 1 1 1 1 b b 1 1 1 1 1 1 1 1 1 1 1 d 1 1 1 1 1 b b 1 1 1 1 b
+        f b 1 1 1 1 b f b 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 b f b 1 1 1 1 b
+        f b 1 1 1 1 b f f b 1 1 1 1 1 1 1 1 1 1 1 1 1 b f f b 1 1 1 1 b
+        f b 1 1 1 1 b f f b 1 1 1 1 1 1 d 1 1 1 1 1 1 b f f b 1 1 1 1 b
+        b 1 1 1 1 1 b f f b 1 1 1 1 1 1 1 1 1 1 1 1 1 b f f b 1 1 1 1 1
+        f b 9 1 9 b f . f b 1 1 1 1 b b 1 b b 1 1 1 1 b f . f b 9 1 9 b
+        . f b 1 b f . . f b 1 1 1 1 b f b f b 1 1 1 1 b f . . f b 1 b f
+        . . f b f . . . f b 1 1 1 1 b f f f b 1 1 1 1 b f . . . f b f .
+        . . . f . . . . f b 1 1 1 1 b f . f b 1 1 1 1 b f . . . . f . .
+        . . . . . . . . f b 1 1 1 1 b f . f b 1 1 1 1 b f . . . . . . .
+        . . . . . . . f b 1 1 1 1 1 b f . f b 1 1 1 1 1 b f . . . . . .
+    `
+    export const YETI_ICON = img`
+        . . . . . . f f b f . . . . . .
+        . . . . . f 1 1 1 1 b . . . . .
+        . . . . f b 1 1 1 1 1 f . . . .
+        . . . . f b 1 9 9 9 1 f . . . .
+        . . . . f b 1 9 8 9 1 f f . . .
+        . . . b 1 1 1 1 1 1 1 b 1 f . .
+        . . f 1 1 1 1 1 1 1 1 1 1 1 f .
+        . f 1 1 1 1 1 1 1 1 1 1 1 1 b .
+        . b 1 1 1 1 1 1 1 1 1 1 1 1 1 f
+        f 1 1 1 1 1 1 1 1 1 1 1 1 1 1 b
+        f 1 1 b 1 1 1 1 1 1 1 1 1 b 1 1
+        f 1 1 f b 1 1 1 1 1 1 1 f b 1 1
+        b 1 1 f f 1 1 1 1 1 1 1 f b 1 1
+        f 1 b . f 1 1 b b b 1 1 f f 1 b
+        . f . . f 1 1 f f b 1 1 f . f .
+        . . . . b 1 1 f f b 1 1 f . . .
+    `
     export const TYPE_SKY = img`
         . . . . . . . .
         . . . 9 9 . . .
@@ -579,12 +839,17 @@ namespace Art {
             case "thunderbird": return THUNDERBIRD
             case "bigfoot": return BIGFOOT
             case "dogman": return DOGMAN
+            case "yowie": return YOWIE
             case "skunkape": return SKUNKAPE
             case "lizardman": return LIZARDMAN
+            case "bunyip": return BUNYIP
             case "nessie": return NESSIE
             case "kraken": return KRAKEN
+            case "ogopogo": return OGOPOGO
             case "mokele": return MOKELE
             case "ropen": return ROPEN
+            case "nandibear": return NANDIBEAR
+            case "yeti": return YETI
         }
         return MOTHMAN
     }
@@ -596,12 +861,17 @@ namespace Art {
             case "thunderbird": return THUNDERBIRD_ICON
             case "bigfoot": return BIGFOOT_ICON
             case "dogman": return DOGMAN_ICON
+            case "yowie": return YOWIE_ICON
             case "skunkape": return SKUNKAPE_ICON
             case "lizardman": return LIZARDMAN_ICON
+            case "bunyip": return BUNYIP_ICON
             case "nessie": return NESSIE_ICON
             case "kraken": return KRAKEN_ICON
+            case "ogopogo": return OGOPOGO_ICON
             case "mokele": return MOKELE_ICON
             case "ropen": return ROPEN_ICON
+            case "nandibear": return NANDIBEAR_ICON
+            case "yeti": return YETI_ICON
         }
         return MOTHMAN_ICON
     }

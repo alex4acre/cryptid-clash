@@ -77,7 +77,7 @@ const pct = x => (100 * x).toFixed(1) + "%"
 console.log(N + " battles. Rounds: median " + roundsList[N >> 1] + ", middle half " +
     roundsList[N >> 2] + "-" + roundsList[(3 * N) >> 2])
 console.log("Win rate by cryptid:")
-for (const s of roster) console.log("  " + s.name.padEnd(18) + pct((wins[s.id] || 0) / games[s.id]))
+for (const s of roster) console.log("  " + s.name.padEnd(21) + pct((wins[s.id] || 0) / games[s.id]))
 const rates = Object.keys(teamGames).filter(k => teamGames[k] >= 100).map(k => (teamWins[k] || 0) / teamGames[k])
 console.log("Teams seen: " + Object.keys(teamGames).length + ", win rate range " +
     pct(Math.min(...rates)) + " to " + pct(Math.max(...rates)))

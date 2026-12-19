@@ -1,9 +1,10 @@
 // Cryptid Clash: the cryptids and their moves (DESIGN.md sections 5 and 6).
 // No Arcade features here. Sprites are linked to cryptids by `id` in art.ts.
 //
-// Rarities come from the Cryptid Hunters master list, except Skunk Ape,
-// Lizard Man and Ropen, which are not on it (proposed: Common, Uncommon,
-// Common). HP already includes the rarity bonus.
+// Rarities come from the Cryptid Hunters master list where DESIGN.md gives
+// them. Proposed (not confirmed): Skunk Ape (Common), Lizard Man (Uncommon),
+// Ropen (Common), Nandi Bear (Uncommon) and Yeti (Rare). HP already includes the rarity bonus. The roster is ordered by
+// type, which is also the order of the team-pick grid.
 
 namespace Data {
     function m(name: string, power: number, accuracy: number, effect: Effect): Move {
@@ -41,6 +42,12 @@ namespace Data {
                 m("Territorial", 12, 100, Effect.Rattle),
                 m("Wild Lunge", 40, 85, Effect.Recoil)
             ]),
+            new Species("yowie", "Yowie", "Yowie", CType.Woods, Rarity.Uncommon, 130, 4, [
+                m("Club Swing", 24, 95, Effect.None),
+                m("Rock Hurl", 34, 80, Effect.None),
+                m("Outback Roar", 12, 100, Effect.Rattle),
+                guard("Thick Fur")
+            ]),
             new Species("skunkape", "Skunk Ape", "Skunk Ape", CType.Swamp, Rarity.Common, 120, 3, [
                 m("Mud Fist", 24, 95, Effect.None),
                 m("Stench Cloud", 12, 100, Effect.Rattle),
@@ -52,6 +59,12 @@ namespace Data {
                 m("Swamp Charge", 40, 85, Effect.Recoil),
                 m("Marsh Ambush", 16, 100, Effect.First),
                 guard("Scaly Hide")
+            ]),
+            new Species("bunyip", "Bunyip", "Bunyip", CType.Swamp, Rarity.Legendary, 150, 3, [
+                m("Chomp", 24, 95, Effect.None),
+                m("Bellow", 12, 100, Effect.Rattle),
+                m("Drag Under", 18, 95, Effect.Drain),
+                m("Mud Crush", 44, 80, Effect.Tired)
             ]),
             new Species("nessie", "Loch Ness Monster", "Nessie", CType.Water, Rarity.Uncommon, 130, 5, [
                 m("Tail Splash", 24, 95, Effect.None),
@@ -65,6 +78,12 @@ namespace Data {
                 m("Whirlpool", 44, 80, Effect.Tired),
                 m("Ink Cloud", 12, 100, Effect.Rattle)
             ]),
+            new Species("ogopogo", "Ogopogo", "Ogopogo", CType.Water, Rarity.Rare, 130, 6, [
+                m("Coil Whip", 24, 95, Effect.None),
+                m("Lake Surge", 34, 75, Effect.None),
+                m("Snake Lunge", 40, 85, Effect.Recoil),
+                evade("Dive Deep")
+            ]),
             new Species("mokele", "Mokele-Mbembe", "Mokele", CType.Prehistoric, Rarity.Legendary, 145, 2, [
                 m("Tail Whip", 24, 95, Effect.None),
                 m("River Roar", 12, 100, Effect.Rattle),
@@ -76,6 +95,18 @@ namespace Data {
                 m("Glow Dive", 38, 75, Effect.None),
                 m("Swoop", 16, 100, Effect.First),
                 m("Wild Screech", 40, 85, Effect.Recoil)
+            ]),
+            new Species("nandibear", "Nandi Bear", "Nandi Bear", CType.Prehistoric, Rarity.Uncommon, 125, 6, [
+                m("Maul", 24, 95, Effect.None),
+                m("Night Prowl", 16, 100, Effect.First),
+                m("Hump Charge", 40, 85, Effect.Recoil),
+                guard("Bristle Up")
+            ]),
+            new Species("yeti", "Yeti", "Yeti", CType.Prehistoric, Rarity.Rare, 125, 4, [
+                m("Icy Punch", 24, 95, Effect.None),
+                m("Snowball", 34, 75, Effect.None),
+                m("Frost Roar", 12, 100, Effect.Rattle),
+                m("Avalanche", 44, 80, Effect.Tired)
             ])
         ]
         return cache

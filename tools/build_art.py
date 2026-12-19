@@ -237,6 +237,111 @@ def ropen():
     return cv
 
 
+
+
+def yowie():
+    cv = Canvas()
+    cv.ellipse(16, 17, 9, 9, 'd')                            # big shaggy body
+    cv.line([(12, 24), (11, 31)], 4, 'd')
+    cv.line([(20, 24), (21, 31)], 4, 'd')
+    cv.line([(8, 12), (4, 20), (3, 26)], 3.5, 'd')           # long arms
+    cv.line([(24, 12), (28, 20), (29, 26)], 3.5, 'd')
+    cv.ellipse(16, 6, 5, 5, 'd')                             # head
+    cv.outline('e')
+    cv.ellipse(16, 7, 3, 2.5, 'e')                           # face
+    cv.set(15, 6, 'f')
+    cv.set(17, 6, 'f')
+    cv.rect(15, 8, 17, 8, 'f')
+    for x, y in ((11, 14), (20, 15), (14, 20), (19, 21), (12, 25), (21, 26)):
+        cv.set(x, y, 'e')                                    # fur
+        cv.set(x, y + 1, 'e')
+    cv.outline()
+    return cv
+
+
+
+def bunyip():
+    cv = Canvas()
+    cv.ellipse(14, 20, 11, 6, 'e')                           # body
+    cv.ellipse(25, 14, 5.5, 5, 'e')                          # dog-like head
+    cv.ellipse(29, 16, 2.5, 2.2, 'e')
+    cv.poly([(22, 10), (21, 6), (24, 9)], 'e')               # ear
+    cv.poly([(1, 22), (5, 18), (6, 24)], 'e')                # tail flipper
+    cv.poly([(6, 24), (3, 29), (10, 26)], 'e')               # flippers
+    cv.poly([(18, 24), (17, 29), (23, 26)], 'e')
+    cv.outline()
+    cv.line([(27, 18), (27, 22)], 1, '1')                    # tusks
+    cv.line([(30, 18), (30, 21)], 1, '1')
+    cv.ellipse(13, 18, 6, 2, 'c')                            # back shading
+    cv.set(26, 12, '5')
+    cv.set(31, 15, 'f')
+    water(cv, 25, '6', '7')                                  # swamp water
+    return cv
+
+
+def ogopogo():
+    cv = Canvas()
+    # coils of a lake serpent and a horse-like head
+    cv.line([(2, 26), (5, 19), (9, 19), (11, 26)], 3.5, '6')
+    cv.line([(13, 26), (16, 17), (20, 17), (22, 26)], 3.5, '6')
+    cv.line([(24, 26), (25, 14), (24, 8), (22, 5)], 3.5, '6')
+    cv.ellipse(19, 5, 4, 3, '6')
+    cv.ellipse(15, 6, 2.5, 2, '6')                           # snout (facing left: it turns toward the foe)
+    cv.poly([(22, 3), (25, 0), (23, 4)], '6')                # ear frill
+    cv.outline()
+    for x, y in ((5, 20), (16, 18), (24, 12), (25, 18)):
+        cv.set(x, y, '7')
+        cv.set(x + 1, y, '7')
+    cv.set(18, 4, 'f')
+    cv.set(13, 6, 'f')
+    water(cv, 25)
+    return cv
+
+
+def nandibear():
+    cv = Canvas()
+    # high shoulders and a sloping back, like a giant hyena-bear
+    cv.poly([(4, 18), (10, 9), (20, 7), (25, 11), (24, 21), (6, 22)], 'e')
+    cv.ellipse(26, 13, 4.5, 4, 'e')                          # head
+    cv.ellipse(30, 15, 2, 2, 'e')                            # snout
+    cv.ellipse(25, 9, 1.5, 1.5, 'e')                         # ear
+    for x0, x1 in ((6, 6), (10, 10), (18, 18), (22, 22)):    # legs
+        cv.rect(x0, 20, x1 + 2, 28, 'e')
+    cv.outline()
+    cv.poly([(10, 9), (20, 7), (22, 10), (12, 12)], 'c')     # dark shaggy mane
+    for x in range(11, 21, 2):
+        cv.set(x, 6, 'c')
+    for x0 in (6, 10, 18, 22):
+        cv.rect(x0, 28, x0 + 2, 28, 'f')
+        cv.set(x0 + 2, 28, 'd')                              # claws
+    cv.set(27, 12, '5')
+    cv.set(31, 15, 'f')
+    cv.rect(28, 17, 30, 17, '1')
+    return cv
+
+
+
+def yeti():
+    cv = Canvas()
+    cv.ellipse(16, 17, 9, 9, '1')                            # big snowy body
+    cv.line([(12, 24), (11, 31)], 4, '1')
+    cv.line([(20, 24), (21, 31)], 4, '1')
+    cv.line([(8, 12), (4, 19), (3, 25)], 4, '1')
+    cv.line([(24, 12), (28, 19), (29, 25)], 4, '1')
+    cv.ellipse(16, 6, 5.5, 5, '1')
+    cv.outline('b')
+    cv.outline()
+    cv.ellipse(16, 7, 3.2, 2.6, '9')                         # icy blue face
+    cv.set(15, 6, 'f')
+    cv.set(17, 6, 'f')
+    cv.rect(15, 8, 17, 8, '8')
+    for x, y in ((11, 14), (21, 15), (13, 20), (19, 21), (16, 24)):
+        cv.set(x, y, 'd')
+    for x in (2, 4, 28, 30):
+        cv.set(x, 26, '9')                                   # icy claws
+    return cv
+
+
 # ------------------------------------------------------------------ type icons (8x8)
 TYPE_ICONS = {
     "SKY": [   # a cloud
@@ -355,12 +460,17 @@ def main():
         big[cid] = src[const]
         icons[cid] = src[const + "_ICON"]
     for cid, fn in (("mothman", mothman), ("nessie", nessie), ("kraken", kraken),
-                    ("mokele", mokele), ("ropen", ropen)):
+                    ("mokele", mokele), ("ropen", ropen), ("yowie", yowie),
+                    ("bunyip", bunyip), ("ogopogo", ogopogo), ("nandibear", nandibear),
+                    ("yeti", yeti)):
         big[cid] = fn().rows()
         icons[cid] = shrink(big[cid])
 
-    order = ["mothman", "thunderbird", "bigfoot", "dogman", "skunkape", "lizardman",
-             "nessie", "kraken", "mokele", "ropen"]
+    order = ["mothman", "thunderbird",
+             "bigfoot", "dogman", "yowie",
+             "skunkape", "lizardman", "bunyip",
+             "nessie", "kraken", "ogopogo",
+             "mokele", "ropen", "nandibear", "yeti"]
     out = ["// GENERATED by tools/build_art.py. Bigfoot, Dogman, Thunderbird, Skunk Ape and",
            "// Lizard Man come from Cryptid Hunters; the other five are drawn by the script.",
            "namespace Art {"]

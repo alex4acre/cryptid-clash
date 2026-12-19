@@ -98,32 +98,32 @@ function pickTeam(p: number): Species[] {
         for (let i = 0; i < roster.length; i++) {
             const s = roster[i]
             const x = 3 + (i % COLS) * 31
-            const y = 12 + Math.idiv(i, COLS) * 24
+            const y = 11 + Math.idiv(i, COLS) * 18
             const picked = team.indexOf(s)
             const ok = picked >= 0 || Rules.canAdd(team, s, roster)
-            img.fillRect(x, y, 29, 22, picked >= 0 ? UI.DARK : UI.BLACK)
+            img.fillRect(x, y, 29, 18, picked >= 0 ? UI.DARK : UI.BLACK)
             const icon = Art.icon(s.id)
-            img.drawTransparentImage(ok ? icon : UI.dimmed(icon), x + 6, y + 3)
-            if (picked >= 0) UI.text(img, "" + (picked + 1), x + 23, y + 14, UI.YELLOW)
-            if (i == cur) img.drawRect(x, y, 29, 22, UI.blink() || ready ? UI.YELLOW : UI.ORANGE)
+            img.drawTransparentImage(ok ? icon : UI.dimmed(icon), x + 6, y + 1)
+            if (picked >= 0) UI.text(img, "" + (picked + 1), x + 23, y + 10, UI.YELLOW)
+            if (i == cur) img.drawRect(x, y, 29, 18, UI.blink() || ready ? UI.YELLOW : UI.ORANGE)
         }
         // details of the cryptid under the cursor
         const s = roster[cur]
-        img.drawLine(0, 61, 159, 61, UI.DARK)
-        UI.text(img, s.name, 3, 64, UI.WHITE)
-        img.drawTransparentImage(Art.typeIcon(s.ctype), 149, 64)
+        img.drawLine(0, 65, 159, 65, UI.DARK)
+        UI.text(img, s.name, 3, 67, UI.WHITE)
+        img.drawTransparentImage(Art.typeIcon(s.ctype), 149, 67)
         UI.text(img, Rules.TYPE_NAMES[s.ctype] + ", " + Rules.RARITY_NAMES[s.rarity] +
-            " (" + Rules.points(s.rarity) + " pt" + (Rules.points(s.rarity) > 1 ? "s)" : ")"), 3, 73, UI.typeColor(s.ctype))
-        UI.text(img, "HP " + s.hp + "   Speed " + s.speed, 3, 82, UI.TAN)
-        UI.text(img, pad(s.moves[0].name) + " " + s.moves[1].name, 3, 91, UI.MAUVE)
-        UI.text(img, pad(s.moves[2].name) + " " + s.moves[3].name, 3, 100, UI.MAUVE)
-        img.drawLine(0, 109, 159, 109, UI.DARK)
+            " (" + Rules.points(s.rarity) + " pt" + (Rules.points(s.rarity) > 1 ? "s)" : ")"), 3, 76, UI.typeColor(s.ctype))
+        UI.text(img, "HP " + s.hp + "   Speed " + s.speed, 3, 85, UI.TAN)
+        UI.text(img, pad(s.moves[0].name) + " " + s.moves[1].name, 3, 93, UI.MAUVE)
+        UI.text(img, pad(s.moves[2].name) + " " + s.moves[3].name, 3, 101, UI.MAUVE)
+        img.drawLine(0, 110, 159, 110, UI.DARK)
         let hint = "A: pick   B: undo"
         let c = UI.WHITE
         if (ready) { hint = "Ready? A: yes  B: change"; c = UI.YELLOW }
         else if (team.indexOf(s) >= 0) { hint = "On your team. B: undo"; c = UI.CYAN }
         else if (!Rules.canAdd(team, s, roster)) { hint = "Not enough points left"; c = UI.RED }
-        UI.text(img, hint, 3, 111, c)
+        UI.text(img, hint, 3, 112, c)
     })
 
     Input.settle()
@@ -143,7 +143,14 @@ function pickTeam(p: number): Species[] {
         }
         if (k == Input.LEFT) { cur = (cur + roster.length - 1) % roster.length; Sfx.move() }
         else if (k == Input.RIGHT) { cur = (cur + 1) % roster.length; Sfx.move() }
-        else if (k == Input.UP || k == Input.DOWN) { cur = (cur + COLS) % roster.length; Sfx.move() }
+        else if (k == Input.UP || k == Input.DOWN) {
+            const rows = Math.idiv(roster.length + COLS - 1, COLS)
+            const col = cur % COLS
+            let row = Math.idiv(cur, COLS)
+            do { row = (row + (k == Input.DOWN ? 1 : rows - 1)) % rows } while (row * COLS + col >= roster.length)
+            cur = row * COLS + col
+            Sfx.move()
+        }
         else if (k == Input.A) {
             const s = roster[cur]
             if (Rules.canAdd(team, s, roster)) {
@@ -177,7 +184,7 @@ function reveal(teams: Species[][]) {
                 UI.text(img, s.shortName, x0 + 40 - s.shortName.length * 3, y + 17, UI.typeColor(s.ctype))
             }
         }
-        UI.center(img, "First picks start. A: fight!", 108, UI.blink() ? UI.YELLOW : UI.ORANGE)
+        UI.center(img, "A: let's battle!", 108, UI.blink() ? UI.YELLOW : UI.ORANGE)
     })
     Input.waitA()
     Sfx.confirm()
@@ -295,7 +302,7 @@ function moveMenu(b: Battle, p: number): BattleAction {
     let cur = 0
     const paint = function (img: Image) {
         for (let i = 0; i < 4; i++) {
-            const x = i % 2 == 0 ? 11 : 85
+            const x = i % 2 == 0 ? 8 : 87
             const y = 82 + (i >> 1) * 9
             UI.text(img, f.species.moves[i].name, x, y, b.moveProblem(p, i) == "" ? UI.WHITE : UI.DARK)
             if (i == cur) UI.text(img, ">", x - 7, y, UI.YELLOW)

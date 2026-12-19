@@ -88,7 +88,7 @@ function pickTeam(p: number): Species[] {
     const team: Species[] = []
     let cur = 0
     let ready = false
-    const COLS = 5
+    const COLS = 7
 
     UI.show(function (img: Image) {
         img.fill(UI.BLACK)
@@ -97,24 +97,24 @@ function pickTeam(p: number): Species[] {
         UI.text(img, left + " pts", 130, 2, UI.WHITE)
         for (let i = 0; i < roster.length; i++) {
             const s = roster[i]
-            const x = 3 + (i % COLS) * 31
+            const x = 3 + (i % COLS) * 22
             const y = 11 + Math.idiv(i, COLS) * 18
             const picked = team.indexOf(s)
             const ok = picked >= 0 || Rules.canAdd(team, s, roster)
-            img.fillRect(x, y, 29, 18, picked >= 0 ? UI.DARK : UI.BLACK)
+            img.fillRect(x, y, 20, 18, picked >= 0 ? UI.DARK : UI.BLACK)
             const icon = Art.icon(s.id)
-            img.drawTransparentImage(ok ? icon : UI.dimmed(icon), x + 6, y + 1)
-            if (picked >= 0) UI.text(img, "" + (picked + 1), x + 23, y + 10, UI.YELLOW)
-            if (i == cur) img.drawRect(x, y, 29, 18, UI.blink() || ready ? UI.YELLOW : UI.ORANGE)
+            img.drawTransparentImage(ok ? icon : UI.dimmed(icon), x + 2, y + 1)
+            if (picked >= 0) UI.text(img, "" + (picked + 1), x + 15, y + 10, UI.YELLOW)
+            if (i == cur) img.drawRect(x, y, 20, 18, UI.blink() || ready ? UI.YELLOW : UI.ORANGE)
         }
         // details of the cryptid under the cursor
         const s = roster[cur]
         img.drawLine(0, 65, 159, 65, UI.DARK)
         UI.text(img, s.name, 3, 67, UI.WHITE)
         img.drawTransparentImage(Art.typeIcon(s.ctype), 149, 67)
-        UI.text(img, Rules.TYPE_NAMES[s.ctype] + ", " + Rules.RARITY_NAMES[s.rarity] +
-            " (" + Rules.points(s.rarity) + " pt" + (Rules.points(s.rarity) > 1 ? "s)" : ")"), 3, 76, UI.typeColor(s.ctype))
-        UI.text(img, "HP " + s.hp + "   Speed " + s.speed, 3, 85, UI.TAN)
+        UI.text(img, Rules.TYPE_NAMES[s.ctype] + ", " + Rules.RARITY_NAMES[s.rarity], 3, 76, UI.typeColor(s.ctype))
+        const pts = Rules.points(s.rarity)
+        UI.text(img, "HP " + s.hp + "  Speed " + s.speed + "  " + pts + (pts > 1 ? " pts" : " pt"), 3, 85, UI.TAN)
         UI.text(img, pad(s.moves[0].name) + " " + s.moves[1].name, 3, 93, UI.MAUVE)
         UI.text(img, pad(s.moves[2].name) + " " + s.moves[3].name, 3, 101, UI.MAUVE)
         img.drawLine(0, 110, 159, 110, UI.DARK)

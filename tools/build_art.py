@@ -5,7 +5,9 @@
 
 Copies the 32x32 sprites and 16x16 icons for Bigfoot, Thunderbird, Skunk Ape
 and Lizard Man from Cryptid Hunters, draws the other cryptids (Nessie, Kraken,
-Ogopogo, Mokele-Mbembe, Ropen, Yowie, Bunyip, Nandi Bear, Yeti) from simple
+Ogopogo, Mokele-Mbembe, Ropen, Yowie, Bunyip, Nandi Bear, Yeti, Kongamato,
+Velociraptor, Emela-ntouka, Mbielu-mbielu-mbielu, Burrunjor, Champ, Tombstone
+Thunderbird) from simple
 shapes, and adds
 the type icons. Colors are the default MakeCode Arcade palette (0-9, a-f).
 """
@@ -83,6 +85,10 @@ class Canvas:
                         break
         for x, y in add:
             self.px[y][x] = c
+
+    def mirror(self):
+        self.px = [r[::-1] for r in self.px]
+        return self
 
     def rows(self):
         return [''.join(r) for r in self.px]
@@ -268,7 +274,7 @@ def ogopogo():
     cv.set(18, 4, 'f')
     cv.set(13, 6, 'f')
     water(cv, 25)
-    return cv
+    return cv.mirror()
 
 
 def nandibear():
@@ -312,6 +318,149 @@ def yeti():
         cv.set(x, y, 'd')
     for x in (2, 4, 28, 30):
         cv.set(x, 26, '9')                                   # icy claws
+    return cv
+
+
+def kongamato():
+    cv = Canvas()
+    # a red-brown pterosaur, the "boat breaker", wings spread wide
+    cv.poly([(13, 14), (0, 5), (1, 13), (5, 19), (14, 19)], 'e')
+    cv.poly([(17, 14), (31, 5), (30, 13), (26, 19), (17, 19)], 'e')
+    cv.poly([(13, 15), (3, 8), (5, 16), (13, 18)], '4')
+    cv.poly([(17, 15), (28, 8), (26, 16), (17, 18)], '4')
+    cv.ellipse(15, 17, 3.5, 4, 'e')                          # body
+    cv.line([(14, 21), (13, 26)], 1, 'e')                    # legs
+    cv.line([(16, 21), (17, 26)], 1, 'e')
+    cv.ellipse(19, 11, 3, 2.6, 'e')                          # head
+    cv.poly([(19, 9), (14, 5), (17, 10)], 'e')               # crest
+    cv.poly([(21, 10), (30, 12), (21, 13)], 'd')             # long toothy beak
+    cv.outline()
+    cv.set(19, 10, '2')
+    for x in (23, 25, 27):
+        cv.set(x, 13, '1')
+    return cv
+
+
+def velociraptor():
+    cv = Canvas()
+    cv.ellipse(14, 16, 6, 4.5, '4')                          # body
+    cv.line([(9, 15), (4, 12), (0, 11)], 2.5, '4')           # tail
+    cv.line([(18, 13), (21, 8)], 2.5, '4')                   # neck
+    cv.ellipse(24, 7, 4, 2.6, '4')                           # head
+    cv.line([(16, 20), (17, 25), (15, 30)], 2.2, '4')        # legs
+    cv.line([(11, 20), (11, 25), (9, 30)], 2.2, '4')
+    cv.line([(19, 15), (22, 18)], 1, '4')                    # arm
+    cv.outline()
+    for x in (8, 12, 16):                                    # stripes
+        cv.line([(x, 13), (x + 1, 17)], 0.6, 'e')
+    cv.ellipse(15, 18, 4, 1.5, 'd')                          # belly
+    cv.set(24, 6, '5')
+    cv.rect(25, 9, 28, 9, '1')                               # teeth
+    cv.set(17, 31 - 1, '1')                                  # sickle claws
+    cv.set(11, 30, '1')
+    cv.set(23, 18, '1')
+    return cv
+
+
+def emela():
+    cv = Canvas()
+    # a big rhino-like river beast with one horn
+    cv.ellipse(13, 18, 11, 7, 'b')
+    cv.ellipse(25, 16, 5.5, 4.5, 'b')                        # head
+    cv.poly([(27, 10), (31, 3), (30, 11)], 'd')              # horn
+    cv.poly([(22, 11), (20, 6), (24, 10)], 'b')              # frill
+    cv.line([(2, 18), (0, 22)], 2.5, 'b')                    # tail
+    for x in (5, 10, 16, 20):
+        cv.rect(x, 22, x + 2, 27, 'b')
+    cv.outline()
+    cv.ellipse(12, 15, 7, 2, 'c')                            # back shading
+    cv.set(25, 15, '2')
+    cv.rect(28, 18, 30, 18, 'f')
+    water(cv, 25, '6', '7')
+    return cv
+
+
+def mbielu():
+    cv = Canvas()
+    # a stegosaur with algae-green plates, standing in the water
+    for i, (x, y) in enumerate(((7, 11), (11, 8), (15, 7), (19, 8), (23, 11))):
+        cv.poly([(x - 2, y + 5), (x, y - 1), (x + 2, y + 5)], '6')   # plates
+    cv.ellipse(15, 17, 10, 6, '7')                                    # body
+    cv.ellipse(28, 19, 3, 2.5, '7')                                   # small head
+    cv.line([(24, 18), (27, 19)], 2.5, '7')
+    cv.line([(5, 17), (0, 14)], 2.5, '7')                             # tail
+    for x in (6, 11, 17, 22):
+        cv.rect(x, 21, x + 2, 27, '7')
+    cv.outline()
+    for x, y in ((0, 13), (1, 12)):
+        cv.set(x, y, 'd')                                             # tail spikes
+    cv.ellipse(15, 20, 7, 1.5, '6')
+    cv.set(29, 18, 'f')
+    water(cv, 25)
+    return cv
+
+
+def burrunjor():
+    cv = Canvas()
+    # a huge two-legged "living T. rex" with a big head and tiny arms
+    cv.ellipse(13, 16, 8, 6, 'c')                            # body
+    cv.line([(6, 16), (0, 22)], 3.5, 'c')                    # tail
+    cv.ellipse(23, 8, 6.5, 4.5, 'c')                         # head
+    cv.line([(17, 12), (20, 10)], 4, 'c')                    # neck
+    cv.line([(11, 21), (10, 27), (8, 30)], 3.5, 'c')         # legs
+    cv.line([(16, 21), (17, 27), (19, 30)], 3.5, 'c')
+    cv.line([(20, 15), (22, 17)], 1, 'c')                    # tiny arm
+    cv.outline()
+    cv.ellipse(15, 18, 5, 2.5, 'b')                          # belly
+    cv.rect(23, 11, 29, 11, 'f')                             # mouth
+    for x in (23, 25, 27, 29):
+        cv.set(x, 10, '1')                                   # teeth
+    cv.set(24, 6, '5')
+    cv.rect(6, 30, 9, 30, 'f')
+    cv.rect(18, 30, 21, 30, 'f')
+    return cv
+
+
+def champ():
+    cv = Canvas()
+    # the lake monster of Lake Champlain: a long neck, humps and a horse-like head
+    cv.line([(22, 27), (22, 18), (20, 11), (16, 6), (11, 5)], 3.5, 'e')
+    cv.ellipse(9, 6, 4, 2.8, 'e')
+    cv.ellipse(5, 7, 2.2, 1.6, 'e')
+    cv.poly([(12, 4), (14, 1), (14, 5)], 'e')                # ear frill
+    cv.ellipse(12, 26, 4, 3.5, 'e')                          # humps
+    cv.ellipse(28, 27, 3, 2.5, 'e')
+    cv.outline()
+    cv.line([(21, 26), (21, 19), (19, 13)], 1, 'd')
+    cv.set(9, 5, 'f')
+    cv.set(4, 7, 'f')
+    water(cv, 26)
+    return cv.mirror()
+
+
+def tombstone():
+    cv = Canvas()
+    # the Tombstone Thunderbird: a huge leathery-winged flier over the desert
+    cv.poly([(13, 13), (0, 3), (0, 9), (3, 16), (8, 19), (14, 18)], 'd')
+    cv.poly([(17, 13), (31, 3), (31, 9), (28, 16), (23, 19), (17, 18)], 'd')
+    for x0, x1 in ((3, 10), (6, 12), (25, 21), (28, 19)):
+        cv.line([(x0, 6 if x0 < 16 else 6), (x1, 17)], 0.6, 'e')        # wing fingers
+    cv.ellipse(15, 17, 4, 4.5, 'b')                          # body
+    cv.line([(13, 21), (12, 27)], 1.2, 'b')                  # legs
+    cv.line([(17, 21), (18, 27)], 1.2, 'b')
+    cv.ellipse(20, 10, 3.2, 2.8, 'b')                        # head
+    cv.poly([(18, 8), (12, 3), (17, 10)], 'b')               # long crest
+    cv.poly([(22, 9), (31, 11), (22, 12)], 'e')              # beak
+    cv.outline()
+    cv.set(20, 9, '2')
+    cv.rect(11, 27, 13, 27, 'f')
+    cv.rect(17, 27, 19, 27, 'f')
+    # a cactus below, for the desert
+    cv.rect(26, 23, 27, 31, '7')
+    cv.rect(24, 25, 24, 28, '7')
+    cv.rect(25, 28, 25, 28, '7')
+    cv.rect(29, 24, 29, 27, '7')
+    cv.rect(28, 27, 28, 27, '7')
     return cv
 
 
@@ -435,15 +584,17 @@ def main():
     for cid, fn in (("nessie", nessie), ("kraken", kraken),
                     ("mokele", mokele), ("ropen", ropen), ("yowie", yowie),
                     ("bunyip", bunyip), ("ogopogo", ogopogo), ("nandibear", nandibear),
-                    ("yeti", yeti)):
+                    ("yeti", yeti), ("kongamato", kongamato), ("velociraptor", velociraptor),
+                    ("emela", emela), ("mbielu", mbielu), ("burrunjor", burrunjor), ("champ", champ),
+                    ("tombstone", tombstone)):
         big[cid] = fn().rows()
         icons[cid] = shrink(big[cid])
 
-    order = ["thunderbird",
-             "bigfoot", "yowie",
-             "skunkape", "lizardman", "bunyip",
-             "nessie", "kraken", "ogopogo",
-             "mokele", "ropen", "nandibear", "yeti"]
+    order = ["thunderbird", "tombstone", "kongamato",
+             "bigfoot", "yowie", "burrunjor",
+             "skunkape", "lizardman", "bunyip", "emela", "mbielu",
+             "nessie", "kraken", "ogopogo", "champ",
+             "mokele", "ropen", "nandibear", "yeti", "velociraptor"]
     out = ["// GENERATED by tools/build_art.py. Bigfoot, Thunderbird, Skunk Ape and Lizard Man",
            "// come from Cryptid Hunters; the others are drawn by the script.",
            "namespace Art {"]

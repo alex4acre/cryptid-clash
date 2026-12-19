@@ -3,8 +3,11 @@
 //
 // Rarities come from the Cryptid Hunters master list where DESIGN.md gives
 // them. Proposed (not confirmed): Skunk Ape (Common), Lizard Man (Uncommon),
-// Ropen (Common), Nandi Bear (Uncommon) and Yeti (Rare). HP already includes the rarity bonus. The roster is ordered by
-// type, which is also the order of the team-pick grid.
+// Ropen (Common), Nandi Bear (Uncommon), Yeti (Rare), Kongamato (Uncommon),
+// Burrunjor (Legendary), Emela-ntouka (Rare), Mbielu-mbielu-mbielu (Uncommon),
+// Champ (Common), Velociraptor (Common) and Tombstone Thunderbird (Rare).
+// HP already includes the rarity bonus. The roster is ordered by type, which
+// is also the order of the team-pick grid.
 
 namespace Data {
     function m(name: string, power: number, accuracy: number, effect: Effect): Move {
@@ -24,6 +27,18 @@ namespace Data {
                 m("Thunderclap", 44, 80, Effect.Tired),
                 guard("Storm Shield")
             ]),
+            new Species("tombstone", "Tombstone Thunderbird", "Tombstone", CType.Sky, Rarity.Rare, 125, 7, [
+                m("Wing Smash", 24, 95, Effect.None),
+                m("Shadow Swoop", 16, 100, Effect.First),
+                m("Desert Dive", 38, 75, Effect.None),
+                guard("Wing Shield")
+            ]),
+            new Species("kongamato", "Kongamato", "Kongamato", CType.Sky, Rarity.Uncommon, 110, 8, [
+                m("Beak Snap", 24, 95, Effect.None),
+                m("Wing Buffet", 16, 100, Effect.First),
+                m("Screech", 12, 100, Effect.Rattle),
+                m("Boat Breaker", 40, 85, Effect.Recoil)
+            ]),
             new Species("bigfoot", "Bigfoot", "Bigfoot", CType.Woods, Rarity.Common, 105, 4, [
                 m("Big Swing", 24, 95, Effect.None),
                 m("Boulder Toss", 34, 75, Effect.None),
@@ -35,6 +50,12 @@ namespace Data {
                 m("Rock Hurl", 34, 80, Effect.None),
                 m("Outback Roar", 12, 100, Effect.Rattle),
                 guard("Thick Fur")
+            ]),
+            new Species("burrunjor", "Burrunjor", "Burrunjor", CType.Woods, Rarity.Legendary, 115, 5, [
+                m("Big Chomp", 24, 95, Effect.None),
+                m("Stampede", 34, 75, Effect.None),
+                m("Roar", 12, 100, Effect.Rattle),
+                m("Tail Smash", 44, 80, Effect.Tired)
             ]),
             new Species("skunkape", "Skunk Ape", "Skunk Ape", CType.Swamp, Rarity.Common, 120, 3, [
                 m("Mud Fist", 24, 95, Effect.None),
@@ -48,11 +69,23 @@ namespace Data {
                 m("Marsh Ambush", 16, 100, Effect.First),
                 guard("Scaly Hide")
             ]),
-            new Species("bunyip", "Bunyip", "Bunyip", CType.Swamp, Rarity.Legendary, 150, 3, [
+            new Species("bunyip", "Bunyip", "Bunyip", CType.Swamp, Rarity.Legendary, 140, 3, [
                 m("Chomp", 24, 95, Effect.None),
                 m("Bellow", 12, 100, Effect.Rattle),
                 m("Drag Under", 18, 95, Effect.Drain),
                 m("Mud Crush", 44, 80, Effect.Tired)
+            ]),
+            new Species("emela", "Emela-ntouka", "Emela-ntouka", CType.Swamp, Rarity.Rare, 135, 4, [
+                m("Horn Gore", 24, 95, Effect.None),
+                m("Tail Thump", 34, 75, Effect.None),
+                m("River Charge", 40, 85, Effect.Recoil),
+                guard("Mud Wallow")
+            ]),
+            new Species("mbielu", "Mbielu-mbielu-mbielu", "Mbielu", CType.Swamp, Rarity.Uncommon, 130, 3, [
+                m("Tail Spikes", 24, 95, Effect.None),
+                m("Swamp Hiss", 12, 100, Effect.Rattle),
+                m("Spike Swing", 44, 80, Effect.Tired),
+                guard("Plate Guard")
             ]),
             new Species("nessie", "Loch Ness Monster", "Nessie", CType.Water, Rarity.Uncommon, 130, 5, [
                 m("Tail Splash", 24, 95, Effect.None),
@@ -71,6 +104,12 @@ namespace Data {
                 m("Lake Surge", 34, 75, Effect.None),
                 m("Snake Lunge", 40, 85, Effect.Recoil),
                 evade("Dive Deep")
+            ]),
+            new Species("champ", "Champ", "Champ", CType.Water, Rarity.Common, 120, 5, [
+                m("Fin Slap", 24, 95, Effect.None),
+                m("Lake Rush", 16, 100, Effect.First),
+                m("Gulp", 18, 95, Effect.Drain),
+                evade("Submerge")
             ]),
             new Species("mokele", "Mokele-Mbembe", "Mokele", CType.Prehistoric, Rarity.Legendary, 145, 2, [
                 m("Tail Whip", 24, 95, Effect.None),
@@ -95,6 +134,12 @@ namespace Data {
                 m("Snowball", 34, 75, Effect.None),
                 m("Frost Roar", 12, 100, Effect.Rattle),
                 m("Avalanche", 44, 80, Effect.Tired)
+            ]),
+            new Species("velociraptor", "Velociraptor", "Velociraptor", CType.Prehistoric, Rarity.Common, 95, 10, [
+                m("Sickle Claw", 24, 95, Effect.None),
+                m("Quick Bite", 16, 100, Effect.First),
+                m("Leap Slash", 38, 75, Effect.None),
+                evade("Clever Dodge")
             ])
         ]
         return cache

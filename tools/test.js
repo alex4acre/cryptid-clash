@@ -349,10 +349,13 @@ test("rarities and HP match the roster (DESIGN.md, tuned in phase 4)", () => {
         nessie: [Rarity.Uncommon, 130, 5], kraken: [Rarity.Legendary, 135, 3], mokele: [Rarity.Legendary, 145, 2],
         ropen: [Rarity.Common, 100, 9],
        
-        yowie: [Rarity.Uncommon, 120, 4], bunyip: [Rarity.Legendary, 150, 3],
-        ogopogo: [Rarity.Rare, 130, 6], nandibear: [Rarity.Uncommon, 125, 6], yeti: [Rarity.Rare, 125, 4]
+        yowie: [Rarity.Uncommon, 120, 4], bunyip: [Rarity.Legendary, 140, 3],
+        ogopogo: [Rarity.Rare, 130, 6], nandibear: [Rarity.Uncommon, 125, 6], yeti: [Rarity.Rare, 125, 4],
+        kongamato: [Rarity.Uncommon, 110, 8], burrunjor: [Rarity.Legendary, 115, 5], emela: [Rarity.Rare, 135, 4],
+        mbielu: [Rarity.Uncommon, 130, 3], champ: [Rarity.Common, 120, 5], velociraptor: [Rarity.Common, 95, 10],
+        tombstone: [Rarity.Rare, 125, 7]
     }
-    assert.strictEqual(Data.roster().length, 13)
+    assert.strictEqual(Data.roster().length, 20)
     for (const s of Data.roster()) {
         assert.deepStrictEqual([s.rarity, s.hp, s.speed], want[s.id], s.id)
         assert.strictEqual(s.moves.length, 4)
@@ -360,8 +363,8 @@ test("rarities and HP match the roster (DESIGN.md, tuned in phase 4)", () => {
         for (const m of s.moves) assert.ok(m.name.length <= 12, m.name)
     }
     const types = Data.roster().map(s => s.ctype)
-    assert.strictEqual([0, 1, 2, 3, 4].map(t => types.filter(x => x == t).length).join(), "1,2,3,3,4")
-    assert.strictEqual(new Set(Data.roster().map(s => s.id)).size, 13)
+    assert.strictEqual([0, 1, 2, 3, 4].map(t => types.filter(x => x == t).length).join(), "3,3,5,4,5")
+    assert.strictEqual(new Set(Data.roster().map(s => s.id)).size, 20)
 })
 
 test("canAdd dims cryptids that would make a legal team impossible", () => {
@@ -378,14 +381,14 @@ test("canAdd dims cryptids that would make a legal team impossible", () => {
     for (const s of roster) assert.strictEqual(Rules.canAdd(team, s, roster), s.rarity == Rarity.Common, s.id)
 })
 
-test("there are 140 legal teams", () => {
+test("there are 615 legal teams", () => {
     const r = Data.roster()
     let n = 0
     for (let i = 0; i < r.length; i++)
         for (let j = i + 1; j < r.length; j++)
             for (let k = j + 1; k < r.length; k++)
                 if (Rules.isLegalTeam([r[i], r[j], r[k]])) n++
-    assert.strictEqual(n, 140)
+    assert.strictEqual(n, 615)
 })
 
 // ---------------------------------------------------------------- whole battles

@@ -12,6 +12,7 @@
         "art.ts",
         "tunes.ts",
         "ui.ts",
+        "pick.ts",
         "main.ts",
         "README.md"
     ],

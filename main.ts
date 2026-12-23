@@ -1,13 +1,16 @@
 // Cryptid Clash: title, team selection, battle loop and winner screen.
 //
-// Two players share one device. Each picks a team of three cryptids, then
-// every round both secretly choose an action and watch the round play out.
+// Two players share one device, or have a controller each. Each picks a team of
+// three cryptids, then every round both secretly choose an action and watch the
+// round play out. With two controllers they choose at the same time (pick.ts).
 // Rules live in engine.ts; this file only shows them.
 
 // ---------------------------------------------------------------- title
+let together = false            // a controller each, so nobody passes the device
+
 function titleScreen() {
     Tunes.play(Tunes.TITLE)
-    const items = ["Start", "How to Play"]
+    const items = ["1 Controller", "2 Controllers", "How to Play"]
     let cur = 0
     const showTitle = function () {
         UI.show(function (img: Image) {
@@ -15,14 +18,14 @@ function titleScreen() {
             for (let i = 0; i < 24; i++) img.setPixel((i * 41 + 7) % 160, (i * 29 + 3) % 60, i % 4 == 0 ? UI.MAUVE : UI.DARK)
             UI.bigCenter(img, "CRYPTID", 8, UI.GREEN, UI.DARK)
             UI.bigCenter(img, "CLASH", 28, UI.ORANGE, UI.DARK)
-            img.drawTransparentImage(Art.THUNDERBIRD, 4, 52)
+            img.drawTransparentImage(Art.THUNDERBIRD, 2, 52)
             img.drawTransparentImage(UI.flipped(Art.BIGFOOT), 124, 52)
             for (let i = 0; i < items.length; i++) {
-                const y = 60 + i * 12
-                UI.text(img, items[i], 58, y, cur == i ? UI.YELLOW : UI.WHITE)
-                if (cur == i) UI.text(img, ">", 50, y, UI.YELLOW)
+                const y = 56 + i * 12
+                UI.text(img, items[i], 45, y, cur == i ? UI.YELLOW : UI.WHITE)
+                if (cur == i) UI.text(img, ">", 37, y, UI.YELLOW)
             }
-            UI.center(img, "2 players, 1 device", 100, UI.MAUVE)
+            UI.center(img, cur == 0 ? "Pass it to each other" : cur == 1 ? "Pick at the same time" : "Learn the rules", 100, UI.MAUVE)
             UI.center(img, "Arrows + A to choose", 110, UI.DARK)
         })
     }
@@ -31,12 +34,13 @@ function titleScreen() {
     while (true) {
         const k = Input.next()
         if (k == Input.UP || k == Input.DOWN) {
-            cur = 1 - cur
+            cur = (cur + (k == Input.DOWN ? 1 : 2)) % 3
             Sfx.move()
         } else if (k == Input.A) {
             Sfx.confirm()
-            if (cur == 0) return
-            howToPlay()
+            together = cur == 1
+            if (cur == 0 || cur == 1 && Pick.join()) return
+            if (cur == 2) howToPlay()
             showTitle()
             Input.settle()
         }
@@ -48,6 +52,7 @@ function howToPlay() {
         ["THE TEAMS", "Each player picks 3 cryptids. Rare ones are tougher but cost more points. A team can spend 7 points."],
         ["EACH ROUND", "Both players secretly choose: a MOVE, a SWAP, or a BANDAGE (+40 HP, 2 per battle). Then pass the device."],
         ["NO PEEKING!", "When the pass screen comes up, hand over the device. The other player holds A to start their turn."],
+        ["2 PLAYERS", "With 2 controllers, push a direction to pick a move. Hold B and push up for a bandage, or left or right to swap. It stays secret!"],
         ["TYPES", "Sky beats Woods. Woods beats Swamp. Swamp beats Water. Water beats Prehistoric. Prehistoric beats Sky."],
         ["WINNING", "Knock out all 3 of the other team's cryptids to win. Swapping and bandages use your turn."]
     ]
@@ -57,7 +62,7 @@ function howToPlay() {
         UI.bigCenter(img, pages[page][0], 6, UI.YELLOW, UI.DARK)
         const lines = UI.wrap(pages[page][1], 24)
         for (let i = 0; i < lines.length; i++) UI.text(img, lines[i], 8, 32 + i * 11, UI.WHITE)
-        if (page == 3) {
+        if (page == 4) {
             const order = [CType.Sky, CType.Woods, CType.Swamp, CType.Water, CType.Prehistoric]
             for (let i = 0; i < 5; i++) {
                 img.drawTransparentImage(Art.typeIcon(order[i]), 22 + i * 26, 96)
@@ -84,6 +89,13 @@ function howToPlay() {
 
 // ---------------------------------------------------------------- teams
 function pickTeam(p: number): Species[] {
+    if (together) Input.who = p
+    const team = chooseTeam(p)
+    Input.who = -1
+    return team
+}
+
+function chooseTeam(p: number): Species[] {
     const roster = Data.roster()
     const team: Species[] = []
     let cur = 0
@@ -208,14 +220,14 @@ function passScreen(p: number) {
     Input.settle()
     pause(400)
     while (true) {
-        pauseUntil(() => !controller.A.isPressed())
-        pauseUntil(() => controller.A.isPressed())
+        pauseUntil(() => (Input.state() & Input.A) == 0)
+        pauseUntil(() => (Input.state() & Input.A) != 0)
         const start = game.runtime()
-        while (controller.A.isPressed() && game.runtime() - start < 700) {
+        while ((Input.state() & Input.A) && game.runtime() - start < 700) {
             progress = Math.idiv((game.runtime() - start) * 100, 700)
             pause(15)
         }
-        if (controller.A.isPressed()) break
+        if (Input.state() & Input.A) break
         progress = 0
     }
     progress = 100
@@ -511,9 +523,9 @@ const RESULT_TITLE = 2
 function runBattle(teams: Species[][], rematch: boolean): number {
     const b = new Battle(teams[0], teams[1], randint(1, 2000000000))
     b.firstPicker = 1                  // Player 2 holds the device after picking a team
-    if (rematch) passScreen(1)
+    if (rematch && !together) passScreen(1)
     View.sync(b)
-    View.viewer = 1
+    View.viewer = together ? 0 : 1
     UI.show(View.paint)
     Tunes.play(Tunes.BATTLE)
     View.hidden[0] = true
@@ -527,13 +539,16 @@ function runBattle(teams: Species[][], rematch: boolean): number {
     while (b.winner < 0) {
         const first = b.firstPicker
         const second = 1 - first
-        const acts: BattleAction[] = [null, null]
+        let acts: BattleAction[] = [null, null]
         View.sync(b)
-        acts[first] = chooseAction(b, first)
-        passScreen(second)
-        acts[second] = chooseAction(b, second)
-        bothLook()
-        View.viewer = second
+        if (together) acts = Pick.both(b)
+        else {
+            acts[first] = chooseAction(b, first)
+            passScreen(second)
+            acts[second] = chooseAction(b, second)
+            bothLook()
+            View.viewer = second
+        }
         View.panel = null
         View.lines = []
         UI.show(View.paint)
@@ -542,7 +557,9 @@ function runBattle(teams: Species[][], rematch: boolean): number {
         // knocked-out cryptids are replaced openly, next round's first picker first
         for (const p of [b.firstPicker, 1 - b.firstPicker]) {
             if (!b.needsReplacement(p)) continue
+            if (together) Input.who = p
             const a = teamMenu(b, p, true)
+            Input.who = -1
             b.replaceKnockedOut(p, a.index)
             View.slot[p] = a.index
             View.panel = null
@@ -589,14 +606,16 @@ control.runInParallel(function () {
     while (true) {
         titleScreen()
         let teams: Species[][] = null
+        let firstTeam = 0               // with two controllers, who picks a team first takes turns
         let result = RESULT_NEW_TEAMS
         while (result != RESULT_TITLE) {
             if (result == RESULT_NEW_TEAMS) {
                 Tunes.play(Tunes.TITLE)
-                const t1 = pickTeam(0)
-                passScreen(1)
-                const t2 = pickTeam(1)
-                teams = [t1, t2]
+                teams = [null, null]
+                teams[firstTeam] = pickTeam(firstTeam)
+                if (!together) passScreen(1)
+                teams[1 - firstTeam] = pickTeam(1 - firstTeam)
+                if (together) firstTeam = 1 - firstTeam
                 reveal(teams)
             }
             result = runBattle(teams, result == RESULT_REMATCH)

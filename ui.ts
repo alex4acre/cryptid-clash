@@ -12,16 +12,24 @@ namespace Input {
     export const B = 32
 
     let prev = 0
+    // Whose controller counts: 0 or 1, or -1 for either one
+    export let who = -1
+
+    // What player p is holding down
+    export function of(p: number): number {
+        const c = p ? controller.player2 : controller.player1
+        let s = 0
+        if (c.up.isPressed()) s |= UP
+        if (c.down.isPressed()) s |= DOWN
+        if (c.left.isPressed()) s |= LEFT
+        if (c.right.isPressed()) s |= RIGHT
+        if (c.A.isPressed()) s |= A
+        if (c.B.isPressed()) s |= B
+        return s
+    }
 
     export function state(): number {
-        let s = 0
-        if (controller.up.isPressed()) s |= UP
-        if (controller.down.isPressed()) s |= DOWN
-        if (controller.left.isPressed()) s |= LEFT
-        if (controller.right.isPressed()) s |= RIGHT
-        if (controller.A.isPressed()) s |= A
-        if (controller.B.isPressed()) s |= B
-        return s
+        return who < 0 ? of(0) | of(1) : of(who)
     }
 
     // Waits until A and B are let go, so one press can never close one

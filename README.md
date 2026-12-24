@@ -17,20 +17,33 @@ The full design is in [DESIGN.md](DESIGN.md).
 2. Choose **Import**, then **Import URL**, and paste
    `https://github.com/alex4acre/cryptid-clash`.
 
-Controls: the arrows move between buttons, **A** presses one and **B** goes
-back. Every choice in battle asks **ARE YOU SURE?**: press A to confirm or B
-to cancel. **SWITCH** shows your teammates with an arrow over the one you'd
-send in.
+Controls: in menus the arrows move and **A** chooses. In battle, every
+controller button is one choice:
+
+| Button | Choice | Without the extra buttons |
+|---|---|---|
+| A, B | First and second move | |
+| L, R | Third and fourth move | Left, right |
+| X | Switch cryptid | Up |
+| Y | Bandage (+40 HP) | Down |
+
+Then **ARE YOU SURE?** comes up, without saying what you picked: **A** for
+yes, **B** to cancel. After a switch is confirmed, move the arrow over the
+teammate to send in and press A.
+
+X, Y, L and R work on [Arcade Box](https://github.com/alex4acre/arcade-box)
+controllers that have them, such as Joy-Cons. In MakeCode, the d-pad does
+their jobs.
 
 ### With two controllers
 
 Choose **2 Controllers** on the title. Each player has their own half of the
-screen with buttons for their four moves, **SWITCH** and **BANDAGE**, and both
-pick at the same time. Up and down choose a button, A presses it, and A again
-confirms. Once a player is sure, their half only says **READY!**. Press B to
-change your mind until both players are ready.
+screen and both pick at the same time, with the same buttons. Once a player is
+sure, their half only says **READY!**. Press B to change your mind until both
+players are ready.
 
-The buttons on your half can be seen while you choose, so don't peek!
+Every hit does 1.5 times its power (`Rules.HIT`), which keeps a battle to about
+13 rounds.
 
 ## Files
 

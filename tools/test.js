@@ -49,6 +49,23 @@ test("type loop: each type beats the next", () => {
     }
 })
 
+// The rule tests below use plain power numbers. In the game every hit is
+// Rules.HIT times harder, so it's switched off for them and checked on its own.
+const GAME_HIT = Rules.HIT
+Rules.HIT = 1
+
+test("every hit is 1.5 times harder in the game: Talon Strike does 54 to Bigfoot", () => {
+    assert.strictEqual(GAME_HIT, 1.5)
+    Rules.HIT = GAME_HIT
+    try {
+        const b = battle([sp("thunderbird"), sp("ropen"), sp("skunkape")], [sp("bigfoot"), sp("ropen"), sp("skunkape")], SURE)
+        b.resolveRound(MOVE(0), MOVE(0))
+        assert.strictEqual(hp(b, 1), 105 - 54)                  // 24 x 1.5 strong x 1.5
+        assert.strictEqual(hp(b, 0), 120 - 27)                  // 24 x 0.75 weak x 1.5
+        assert.strictEqual(Rules.damage(24, 1, false, true), 18)
+    } finally { Rules.HIT = 1 }
+})
+
 test("example: Talon Strike does 36 to Bigfoot, Big Swing does 18 to Thunderbird", () => {
     const b = battle([sp("thunderbird"), sp("ropen"), sp("skunkape")], [sp("bigfoot"), sp("ropen"), sp("skunkape")], SURE)
     const ev = b.resolveRound(MOVE(0), MOVE(0))

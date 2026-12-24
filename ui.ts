@@ -3,6 +3,13 @@
 // renderable, so the screen only ever shows what the current step allows.
 
 // ---------------------------------------------------------------- input
+// MakeCode has no X, Y, L and R buttons, so there these say no. Arcade Box
+// fills them in for controllers that have them.
+namespace ArcadeBox {
+    export function has(player: number, button: string): boolean { return false }
+    export function held(player: number, button: string): boolean { return false }
+}
+
 namespace Input {
     export const UP = 1
     export const DOWN = 2
@@ -10,6 +17,12 @@ namespace Input {
     export const RIGHT = 8
     export const A = 16
     export const B = 32
+    export const X = 64
+    export const Y = 128
+    export const L = 256
+    export const R = 512
+    const EXTRA_NAMES = ["x", "y", "l", "r"]
+    const EXTRA_BITS = [X, Y, L, R]
 
     let prev = 0
     // Whose controller counts: 0 or 1, or -1 for either one
@@ -25,6 +38,7 @@ namespace Input {
         if (c.right.isPressed()) s |= RIGHT
         if (c.A.isPressed()) s |= A
         if (c.B.isPressed()) s |= B
+        for (let i = 0; i < 4; i++) if (ArcadeBox.held(p, EXTRA_NAMES[i])) s |= EXTRA_BITS[i]
         return s
     }
 
@@ -48,6 +62,7 @@ namespace Input {
             prev = s
             if (pressed & A) return A
             if (pressed & B) return B
+            for (const k of EXTRA_BITS) if (pressed & k) return k
             if (pressed & UP) return UP
             if (pressed & DOWN) return DOWN
             if (pressed & LEFT) return LEFT
@@ -59,6 +74,53 @@ namespace Input {
     export function waitA() {
         settle()
         while (next() != A) { }
+    }
+}
+
+// Which controller button does what in battle. Each button is one choice:
+//   A, B, L, R   the four moves
+//   X            switch cryptid
+//   Y            bandage
+// A controller without X, Y, L and R uses the d-pad for them instead:
+// left and right for the last two moves, up to switch, down for a bandage.
+namespace Keys {
+    // p is 0 or 1, or -1 for either controller
+    function extra(p: number, name: string): boolean {
+        if (p < 0) return ArcadeBox.has(0, name) || ArcadeBox.has(1, name)
+        return ArcadeBox.has(p, name)
+    }
+    export function move(p: number, i: number): number {
+        if (i == 0) return Input.A
+        if (i == 1) return Input.B
+        if (i == 2) return extra(p, "l") ? Input.L : Input.LEFT
+        return extra(p, "r") ? Input.R : Input.RIGHT
+    }
+    export function swap(p: number): number { return extra(p, "x") ? Input.X : Input.UP }
+    export function bandage(p: number): number { return extra(p, "y") ? Input.Y : Input.DOWN }
+
+    export function label(k: number): string {
+        if (k == Input.A) return "A"
+        if (k == Input.B) return "B"
+        if (k == Input.X) return "X"
+        if (k == Input.Y) return "Y"
+        if (k == Input.L) return "L"
+        if (k == Input.R) return "R"
+        if (k == Input.LEFT) return "<"
+        if (k == Input.RIGHT) return ">"
+        if (k == Input.UP) return "^"
+        return "v"
+    }
+
+    // A little button with the letter on it, 6 wide and 9 high
+    export function badge(img: Image, x: number, y: number, k: number, ok: boolean) {
+        img.fillRect(x, y, 6, 9, ok ? UI.YELLOW : UI.DARK)
+        img.print(label(k), x + 1, y + 1, UI.BLACK, image.font8)
+    }
+
+    // A badge and what it does
+    export function row(img: Image, x: number, y: number, k: number, text: string, ok: boolean) {
+        badge(img, x, y, k, ok)
+        img.print(text, x + 7, y + 1, ok ? UI.WHITE : UI.DARK, image.font8)
     }
 }
 

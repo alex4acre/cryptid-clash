@@ -27,6 +27,8 @@ namespace Rules {
     export const WEAK = 0.75
     export const RATTLED = 0.75
     export const GUARDED = 0.5
+    // Every hit is this much harder than its power, so battles stay short
+    export const HIT = 1.5
 
     export const BANDAGES = 2
     export const BANDAGE_HEAL = 40
@@ -56,7 +58,7 @@ namespace Rules {
     }
 
     export function damage(power: number, mult: number, rattled: boolean, guarding: boolean): number {
-        let d = power * mult
+        let d = power * mult * HIT
         if (rattled) d *= RATTLED
         if (guarding) d *= GUARDED
         return round(d)

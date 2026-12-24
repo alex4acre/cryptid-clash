@@ -1,41 +1,30 @@
 // Two controllers: both players choose at the same time on one screen, each
-// on their own half. Up and down move between buttons and A presses one.
-// SWITCH shows the teammates with an arrow over the one to send in. Every
-// choice then asks "Are you sure?": A confirms, B cancels.
+// on their own half. Every button is one choice (see Keys in ui.ts): A, B, L
+// and R are the moves, X switches cryptid and Y is a bandage. Then ARE YOU
+// SURE? asks for A to confirm or B to cancel. After a switch is confirmed,
+// the player points the arrow at the teammate to send in.
 //
-// After a player is sure, their half only says READY!, so the choice can't
-// be seen. B takes it back until both players are ready.
-
-// MakeCode has no X, L and R buttons. Arcade Box fills these in for
-// controllers that have them.
-namespace ArcadeBox {
-    export function has(player: number, button: string): boolean { return false }
-    export function held(player: number, button: string): boolean { return false }
-}
+// Once a player is sure, their half only says READY!, so the choice can't be
+// seen. B takes it back until both players are ready.
 
 namespace Pick {
     const COLORS = [UI.CYAN, UI.ORANGE]
     const W = 79                        // width of one player's half
 
     const MENU = 0
-    const SWITCH = 1
-    const SURE = 2
+    const SURE = 1
+    const SWITCH = 2
     const READY = 3
-
-    const SWITCH_ITEM = 4
-    const BANDAGE_ITEM = 5
 
     class Chooser {
         mode: number
-        cur: number                     // button 0-5: four moves, SWITCH, BANDAGE
         mate: number                    // which of the two teammates, in SWITCH
-        pending: BattleAction           // what "Are you sure?" is about
+        pending: BattleAction           // what ARE YOU SURE? is about (it isn't shown); a switch has index -1
         oops: number                    // when they last tried something not allowed
         oopsText: string
         before: number                  // buttons held last time
         constructor(held: number) {
             this.mode = MENU
-            this.cur = 0
             this.mate = 0
             this.pending = null
             this.oops = 0
@@ -51,17 +40,23 @@ namespace Pick {
         return slots
     }
 
-    function itemProblem(b: Battle, p: number, i: number): string {
-        if (i < 4) return b.moveProblem(p, i)
-        if (i == BANDAGE_ITEM) return b.bandageProblem(p)
-        for (const slot of others(b, p)) if (b.swapProblem(p, slot) == "") return ""
+    export function switchProblem(b: Battle, p: number): string {
+        for (let i = 0; i < 3; i++) if (b.swapProblem(p, i) == "") return ""
         return "No one to switch in"
     }
 
-    function sureText(b: Battle, p: number, a: BattleAction): string {
-        if (a.kind == ActionKind.Move) return b.active(p).species.moves[a.index].name
-        if (a.kind == ActionKind.Swap) return "Switch to " + b.sides[p].team[a.index].species.shortName
-        return "Bandage +40 HP"
+    // The action a button press in the menu asks for, or null
+    function forKey(b: Battle, p: number, k: number): BattleAction {
+        for (let i = 0; i < 4; i++) if (k == Keys.move(p, i)) return new BattleAction(ActionKind.Move, i)
+        if (k == Keys.swap(p)) return new BattleAction(ActionKind.Swap, -1)
+        if (k == Keys.bandage(p)) return new BattleAction(ActionKind.Bandage, 0)
+        return null
+    }
+
+    function problem(b: Battle, p: number, a: BattleAction): string {
+        if (a.kind == ActionKind.Move) return b.moveProblem(p, a.index)
+        if (a.kind == ActionKind.Swap) return a.index < 0 ? switchProblem(b, p) : b.swapProblem(p, a.index)
+        return b.bandageProblem(p)
     }
 
     function refuse(c: Chooser, why: string) {
@@ -73,55 +68,53 @@ namespace Pick {
     // Handles one new button press for player p.
     function press(b: Battle, p: number, c: Chooser, k: number, acts: BattleAction[]) {
         if (c.mode == MENU) {
-            if (k == Input.UP) { c.cur = (c.cur + 5) % 6; Sfx.move() }
-            else if (k == Input.DOWN) { c.cur = (c.cur + 1) % 6; Sfx.move() }
-            else if (k == Input.A) {
-                const why = itemProblem(b, p, c.cur)
-                if (why != "") refuse(c, why)
-                else if (c.cur == SWITCH_ITEM) {
+            const a = forKey(b, p, k)
+            if (!a) return
+            const why = problem(b, p, a)
+            if (why != "") refuse(c, why)
+            else {
+                c.pending = a
+                c.mode = SURE
+                Sfx.move()
+            }
+        } else if (c.mode == SURE) {
+            if (k == Input.A) {
+                if (c.pending.kind == ActionKind.Swap) {
                     c.mode = SWITCH
-                    const slots = others(b, p)
-                    c.mate = b.swapProblem(p, slots[0]) == "" ? 0 : 1
+                    c.mate = b.swapProblem(p, others(b, p)[0]) == "" ? 0 : 1
                     Sfx.move()
                 } else {
-                    c.pending = c.cur < 4 ? new BattleAction(ActionKind.Move, c.cur) : new BattleAction(ActionKind.Bandage, 0)
-                    c.mode = SURE
-                    Sfx.move()
+                    acts[p] = c.pending
+                    c.mode = READY
+                    Sfx.confirm()
                 }
+            } else if (k == Input.B) {
+                c.mode = MENU
+                Sfx.back()
             }
         } else if (c.mode == SWITCH) {
-            if (k == Input.LEFT || k == Input.RIGHT) { c.mate = 1 - c.mate; Sfx.move() }
+            if (k & (Input.LEFT | Input.RIGHT | Input.L | Input.R)) { c.mate = 1 - c.mate; Sfx.move() }
             else if (k == Input.B) { c.mode = MENU; Sfx.back() }
             else if (k == Input.A) {
                 const slot = others(b, p)[c.mate]
                 const why = b.swapProblem(p, slot)
                 if (why != "") refuse(c, why)
                 else {
-                    c.pending = new BattleAction(ActionKind.Swap, slot)
-                    c.mode = SURE
-                    Sfx.move()
+                    acts[p] = new BattleAction(ActionKind.Swap, slot)
+                    c.mode = READY
+                    Sfx.confirm()
                 }
-            }
-        } else if (c.mode == SURE) {
-            if (k == Input.A) {
-                acts[p] = c.pending
-                c.mode = READY
-                Sfx.confirm()
-            } else if (k == Input.B) {
-                c.mode = c.pending.kind == ActionKind.Swap ? SWITCH : MENU
-                Sfx.back()
             }
         } else if (k == Input.B) {           // READY: take it back
             acts[p] = null
             c.mode = MENU
-            c.cur = 0
             Sfx.back()
         }
     }
 
     // The first new press in `pressed`, or 0
     function first(pressed: number): number {
-        const order = [Input.A, Input.B, Input.UP, Input.DOWN, Input.LEFT, Input.RIGHT]
+        const order = [Input.A, Input.B, Input.L, Input.R, Input.X, Input.Y, Input.UP, Input.DOWN, Input.LEFT, Input.RIGHT]
         for (const k of order) if (pressed & k) return k
         return 0
     }
@@ -150,7 +143,8 @@ namespace Pick {
         return acts
     }
 
-    function moveDetail(m: Move): string {
+    // A move's numbers, short enough for half the screen
+    export function moveDetail(m: Move): string {
         if (m.effect == Effect.Evade) return "DODGE"
         if (m.effect == Effect.Guard) return "GUARD"
         let tag = ""
@@ -189,16 +183,17 @@ namespace Pick {
         let statusColor = UI.blink() ? UI.YELLOW : UI.WHITE
 
         if (c.mode == MENU) {
-            for (let i = 0; i < 6; i++) {
-                const label = i < 4 ? s.moves[i].name : i == SWITCH_ITEM ? "SWITCH" : "BANDAGE x" + b.sides[p].bandages
-                UI.button(img, x, 24 + i * 12, W, 11, label, i == c.cur, itemProblem(b, p, i) == "")
-            }
-            const why = itemProblem(b, p, c.cur)
+            for (let i = 0; i < 4; i++) Keys.row(img, x, 25 + i * 12, Keys.move(p, i), s.moves[i].name, b.moveProblem(p, i) == "")
+            Keys.row(img, x, 73, Keys.swap(p), "SWITCH", switchProblem(b, p) == "")
+            Keys.row(img, x, 85, Keys.bandage(p), "BANDAGE x" + b.sides[p].bandages, b.bandageProblem(p) == "")
             if (wrong) small(img, c.oopsText, x + 1, 97, UI.RED)
-            else if (why != "") small(img, why, x + 1, 97, UI.RED)
-            else if (c.cur < 4) small(img, moveDetail(s.moves[c.cur]), x + 1, 97, UI.TAN)
-            else if (c.cur == SWITCH_ITEM) small(img, "Send in a teammate", x + 1, 97, UI.TAN)
-            else small(img, "+40 HP", x + 1, 97, UI.TAN)
+            else img.print("PRESS ONE!", x + 1, 98, UI.MAUVE, image.font5)
+        } else if (c.mode == SURE) {
+            centerText(img, "ARE YOU", x, 36, UI.YELLOW)
+            centerText(img, "SURE?", x, 48, UI.YELLOW)
+            UI.button(img, x, 70, W, 12, "A: YES", false, true)
+            UI.button(img, x, 85, W, 12, "B: CANCEL", false, true)
+            status = "SURE?"
         } else if (c.mode == SWITCH) {
             centerText(img, "SWITCH TO", x, 26, UI.WHITE)
             const slots = others(b, p)
@@ -216,14 +211,7 @@ namespace Pick {
             const why = b.swapProblem(p, slots[c.mate])
             if (why != "" || wrong) small(img, wrong ? c.oopsText : why, x + 1, 79, UI.RED)
             else img.print(mate.hp + "/" + mate.species.hp + " HP", x + 1, 79, UI.TAN, image.font5)
-            img.print("A:PICK B:BACK", x + 1, 97, UI.MAUVE, image.font5)
-        } else if (c.mode == SURE) {
-            centerText(img, "ARE YOU", x, 30, UI.YELLOW)
-            centerText(img, "SURE?", x, 40, UI.YELLOW)
-            small(img, sureText(b, p, c.pending), x + 1, 54, UI.WHITE)
-            UI.button(img, x, 70, W, 12, "A: YES", false, true)
-            UI.button(img, x, 85, W, 12, "B: CANCEL", false, true)
-            status = "SURE?"
+            img.print("< > A:GO B:BACK", x + 1, 97, UI.MAUVE, image.font5)
         } else {
             UI.text(img, "READY!", x + 22, 50, UI.GREEN)
             img.print("B: UNDO", x + 1, 97, UI.MAUVE, image.font5)

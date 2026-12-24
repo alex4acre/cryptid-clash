@@ -17,21 +17,20 @@ The full design is in [DESIGN.md](DESIGN.md).
 2. Choose **Import**, then **Import URL**, and paste
    `https://github.com/alex4acre/cryptid-clash`.
 
-Controls: the arrows move the cursor, **A** selects and **B** goes back.
+Controls: the arrows move between buttons, **A** presses one and **B** goes
+back. Every choice in battle asks **ARE YOU SURE?**: press A to confirm or B
+to cancel. **SWITCH** shows your teammates with an arrow over the one you'd
+send in.
 
 ### With two controllers
 
-Choose **2 Controllers** on the title. Both players' moves are on one screen,
-and both pick at the same time. The screen only says **READY!**, so nobody sees
-what the other one picked.
+Choose **2 Controllers** on the title. Each player has their own half of the
+screen with buttons for their four moves, **SWITCH** and **BANDAGE**, and both
+pick at the same time. Up and down choose a button, A presses it, and A again
+confirms. Once a player is sure, their half only says **READY!**. Press B to
+change your mind until both players are ready.
 
-| Action | Any controller | With extra buttons, on [Arcade Box](https://github.com/alex4acre/arcade-box) |
-|---|---|---|
-| Move | Push the direction next to it | |
-| Swap | Hold B and push left or right | L or R |
-| Bandage | Hold B and push up | X |
-
-You can change your pick until both players are ready.
+The buttons on your half can be seen while you choose, so don't peek!
 
 ## Files
 

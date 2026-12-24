@@ -159,6 +159,21 @@ namespace UI {
         if (fill > 0) img.fillRect(x + 1, y + 1, fill, 2, c)
     }
 
+    // An on-screen button. The chosen one is filled in; one that can't be
+    // used is greyed out.
+    export function button(img: Image, x: number, y: number, w: number, h: number, label: string, chosen: boolean, ok: boolean) {
+        if (chosen) img.fillRect(x, y, w, h, ok ? YELLOW : DARK)
+        else img.fillRect(x, y, w, h, BLACK)
+        img.drawRect(x, y, w, h, chosen ? YELLOW : ok ? MAUVE : DARK)
+        const c = chosen ? BLACK : ok ? WHITE : DARK
+        img.print(label, x + ((w - label.length * 6 + 1) >> 1), y + ((h - 7) >> 1), c, image.font8)
+    }
+
+    // A small arrow pointing down at whatever is under (cx, y + 4).
+    export function pointer(img: Image, cx: number, y: number, c: number) {
+        for (let i = 0; i < 4; i++) img.fillRect(cx - 3 + i, y + i, 7 - i * 2, 1, c)
+    }
+
     export function bandageIcon(img: Image, x: number, y: number) {
         img.fillRect(x, y + 1, 5, 3, WHITE)
         img.fillRect(x + 1, y, 3, 5, WHITE)

@@ -50,11 +50,11 @@ function titleScreen() {
 function howToPlay() {
     const pages = [
         ["THE TEAMS", "Each player picks 3 cryptids. Rare ones are tougher but cost more points. A team can spend 7 points."],
-        ["EACH ROUND", "Both players secretly choose: a MOVE, a SWAP, or a BANDAGE (+40 HP, 2 per battle). Then pass the device."],
+        ["EACH ROUND", "Both players secretly choose: a MOVE, a SWITCH, or a BANDAGE (+40 HP, 2 per battle). Press A, then A again if you're sure."],
         ["NO PEEKING!", "When the pass screen comes up, hand over the device. The other player holds A to start their turn."],
-        ["2 PLAYERS", "With 2 controllers, push a direction to pick a move. Hold B and push up for a bandage, or left or right to swap. It stays secret!"],
+        ["2 PLAYERS", "With 2 controllers, use up and down to choose a button and A to press it. Press A again if you're sure, or B to cancel."],
         ["TYPES", "Sky beats Woods. Woods beats Swamp. Swamp beats Water. Water beats Prehistoric. Prehistoric beats Sky."],
-        ["WINNING", "Knock out all 3 of the other team's cryptids to win. Swapping and bandages use your turn."]
+        ["WINNING", "Knock out all 3 of the other team's cryptids to win. Switching and bandages use your turn."]
     ]
     let page = 0
     UI.show(function (img: Image) {
@@ -247,11 +247,13 @@ function bothLook() {
 
 // ---------------------------------------------------------------- action menus
 
-function confirm(question: string, detail: string): boolean {
+// "Are you sure?" with what was chosen. A confirms, B cancels.
+function confirm(detail: string): boolean {
     View.panel = function (img: Image) {
-        UI.text(img, question, 6, 84, UI.WHITE)
-        if (detail != "") UI.text(img, detail, 6, 94, UI.TAN)
-        UI.text(img, "A: yes      B: no", 6, 108, UI.YELLOW)
+        UI.center(img, "ARE YOU SURE?", 81, UI.YELLOW)
+        UI.center(img, detail, 91, UI.WHITE)
+        UI.button(img, 6, 103, 70, 13, "A: YES", false, true)
+        UI.button(img, 84, 103, 70, 13, "B: CANCEL", false, true)
     }
     Input.settle()
     while (true) {
@@ -265,24 +267,20 @@ function chooseAction(b: Battle, p: number): BattleAction {
     View.viewer = p
     UI.show(View.paint)
     const f = b.active(p)
-    const labels = ["MOVE", "SWAP", "BANDAGE x" + b.sides[p].bandages]
-    const xs = [12, 54, 96]
+    const labels = ["MOVE", "SWITCH", "BANDAGE"]
+    const hints = ["Use one of 4 moves", "Swap in a teammate", "+40 HP (" + b.sides[p].bandages + " left)"]
     let cur = 0
     const swapProblem = function (): string {
         for (let i = 0; i < 3; i++) if (b.swapProblem(p, i) == "") return ""
-        return "No one to swap in"
+        return "No one to switch in"
     }
     const problems = [function () { return "" }, swapProblem, function () { return b.bandageProblem(p) }]
     const paintMain = function (img: Image) {
-        UI.text(img, Battle.label(p) + "'s turn", 6, 82, UI.YELLOW)
-        UI.text(img, "What will " + f.species.shortName + " do?", 6, 91, UI.WHITE)
-        for (let i = 0; i < 3; i++) {
-            const bad = problems[i]() != ""
-            UI.text(img, labels[i], xs[i], 100, bad ? UI.DARK : UI.WHITE)
-        }
-        UI.text(img, ">", xs[cur] - 7, 100, UI.YELLOW)
+        UI.text(img, Battle.label(p) + "'s turn: " + f.species.shortName, 5, 81, UI.YELLOW)
+        for (let i = 0; i < 3; i++) UI.button(img, 3 + i * 52, 92, 50, 13, labels[i], i == cur, problems[i]() == "")
         const why = problems[cur]()
-        if (why != "") UI.text(img, why, 6, 109, UI.RED)
+        if (why != "") UI.text(img, why, 5, 109, UI.RED)
+        else UI.text(img, hints[cur], 5, 109, UI.CYAN)
     }
     while (true) {
         View.panel = paintMain
@@ -296,7 +294,7 @@ function chooseAction(b: Battle, p: number): BattleAction {
             Sfx.move()
             if (cur == 0) a = moveMenu(b, p)
             else if (cur == 1) a = teamMenu(b, p, false)
-            else if (confirm("Use a bandage?", f.species.shortName + " gets up to 40 HP")) a = new BattleAction(ActionKind.Bandage, 0)
+            else if (confirm("Use a bandage (+40 HP)")) a = new BattleAction(ActionKind.Bandage, 0)
             if (a) {
                 Sfx.confirm()
                 View.panel = null
@@ -314,22 +312,20 @@ function moveMenu(b: Battle, p: number): BattleAction {
     let cur = 0
     const paint = function (img: Image) {
         for (let i = 0; i < 4; i++) {
-            const x = i % 2 == 0 ? 8 : 87
-            const y = 82 + (i >> 1) * 9
-            UI.text(img, f.species.moves[i].name, x, y, b.moveProblem(p, i) == "" ? UI.WHITE : UI.DARK)
-            if (i == cur) UI.text(img, ">", x - 7, y, UI.YELLOW)
+            UI.button(img, i % 2 == 0 ? 3 : 81, 80 + (i >> 1) * 11, 76, 10, f.species.moves[i].name,
+                i == cur, b.moveProblem(p, i) == "")
         }
         const m = f.species.moves[cur]
-        if (m.isDefend()) UI.text(img, "Defend", 6, 100, UI.TAN)
+        if (m.isDefend()) UI.text(img, "Defend", 5, 102, UI.TAN)
         else {
-            UI.text(img, "Pow " + m.power + " Hit " + m.accuracy + "%", 6, 100, UI.TAN)
+            UI.text(img, "Pow " + m.power + " Hit " + m.accuracy + "%", 5, 102, UI.TAN)
             const mult = Rules.multiplier(f.species.ctype, t.species.ctype)
-            if (mult > 1) UI.text(img, "STRONG", 118, 100, UI.GREEN)
-            else if (mult < 1) UI.text(img, "WEAK", 130, 100, UI.ORANGE)
+            if (mult > 1) UI.text(img, "STRONG", 118, 102, UI.GREEN)
+            else if (mult < 1) UI.text(img, "WEAK", 130, 102, UI.ORANGE)
         }
         const why = b.moveProblem(p, cur)
-        if (why != "") UI.text(img, why, 6, 109, UI.RED)
-        else UI.text(img, Data.effectText(m.effect), 6, 109, UI.CYAN)
+        if (why != "") UI.text(img, why, 5, 110, UI.RED)
+        else UI.text(img, Data.effectText(m.effect), 5, 110, UI.CYAN)
     }
     while (true) {
         View.panel = paint
@@ -340,48 +336,51 @@ function moveMenu(b: Battle, p: number): BattleAction {
         else if (k == Input.B) { Sfx.back(); return null }
         else if (k == Input.A) {
             if (b.moveProblem(p, cur) != "") { Sfx.error(); continue }
-            if (confirm("Use " + f.species.moves[cur].name + "?", "")) return new BattleAction(ActionKind.Move, cur)
+            if (confirm("Use " + f.species.moves[cur].name)) return new BattleAction(ActionKind.Move, cur)
         }
     }
 }
 
-// The team list: for a swap (B goes back) or, with `forced`, to replace a
-// knocked-out cryptid (it can't be skipped).
+// Choose a teammate: the arrow points at the head of the one you'd send in.
+// For a switch (B goes back) or, with `forced`, to replace a knocked-out
+// cryptid (it can't be skipped).
 function teamMenu(b: Battle, p: number, forced: boolean): BattleAction {
     const side = b.sides[p]
-    let cur = 0
     const problem = function (i: number): string {
         if (forced) return side.team[i].isOut() ? "Knocked out" : ""
         return b.swapProblem(p, i)
     }
-    if (forced) while (problem(cur) != "") cur++
+    let cur = 0
+    while (cur < 2 && problem(cur) != "") cur++
     const paint = function (img: Image) {
         for (let i = 0; i < 3; i++) {
             const f = side.team[i]
-            const y = 82 + i * 9
+            const cx = 27 + i * 53
             const ok = problem(i) == ""
-            UI.text(img, f.species.shortName, 12, y, ok ? UI.WHITE : UI.DARK)
-            UI.text(img, f.hp + "/" + f.species.hp, 92, y, ok ? UI.TAN : UI.DARK)
-            img.drawTransparentImage(Art.typeIcon(f.species.ctype), 146, y)
-            if (i == side.active && !forced) UI.text(img, "*", 82, y, UI.CYAN)
-            if (i == cur) UI.text(img, ">", 5, y, UI.YELLOW)
+            if (i == cur) UI.pointer(img, cx, 80, UI.blink() ? UI.YELLOW : UI.ORANGE)
+            const icon = Art.icon(f.species.id)
+            img.drawTransparentImage(ok ? icon : UI.dimmed(icon), cx - 8, 85)
+            UI.hpBar(img, cx - 15, 102, 30, f.hp, f.species.hp)
         }
+        const f = side.team[cur]
         const why = problem(cur)
-        if (forced) UI.text(img, Battle.label(p) + ": who goes in next?", 6, 109, UI.YELLOW)
-        else if (why != "") UI.text(img, why, 6, 109, UI.RED)
-        else UI.text(img, "Swapping uses your turn", 6, 109, UI.CYAN)
+        if (why != "") UI.text(img, f.species.shortName + ": " + why, 5, 109, UI.RED)
+        else UI.text(img, (forced ? Battle.label(p) + " sends " : "Switch to ") + f.species.shortName, 5, 109, UI.CYAN)
     }
     while (true) {
         View.panel = paint
         Input.settle()
         const k = Input.next()
-        if (k == Input.UP) { cur = (cur + 2) % 3; Sfx.move() }
-        else if (k == Input.DOWN) { cur = (cur + 1) % 3; Sfx.move() }
+        if (k == Input.LEFT) { cur = (cur + 2) % 3; Sfx.move() }
+        else if (k == Input.RIGHT) { cur = (cur + 1) % 3; Sfx.move() }
         else if (k == Input.B && !forced) { Sfx.back(); return null }
         else if (k == Input.A) {
             if (problem(cur) != "") { Sfx.error(); continue }
-            if (forced) { Sfx.confirm(); return new BattleAction(ActionKind.Swap, cur) }
-            if (confirm("Swap in " + side.team[cur].species.shortName + "?", "")) return new BattleAction(ActionKind.Swap, cur)
+            const name = side.team[cur].species.shortName
+            if (confirm((forced ? "Send in " : "Switch to ") + name)) {
+                if (forced) Sfx.confirm()
+                return new BattleAction(ActionKind.Swap, cur)
+            }
         }
     }
 }

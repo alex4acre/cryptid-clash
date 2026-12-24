@@ -17,23 +17,27 @@ The full design is in [DESIGN.md](DESIGN.md).
 2. Choose **Import**, then **Import URL**, and paste
    `https://github.com/alex4acre/cryptid-clash`.
 
-Controls: in menus the arrows move and **A** chooses. In battle, every
-controller button is one choice:
+Controls: in menus the arrows move and **A** chooses. In battle, the arrows
+only highlight a choice, to show what it does: how much it would hit for
+right now, its chance to hit and its effect, or how much a bandage heals.
+Every controller button is one choice:
 
-| Button | Choice | Without the extra buttons |
-|---|---|---|
-| A, B | First and second move | |
-| L, R | Third and fourth move | Left, right |
-| X | Switch cryptid | Up |
-| Y | Bandage (+40 HP) | Down |
+| Button | Choice |
+|---|---|
+| A, B | First and second move |
+| L, R | Third and fourth move |
+| X | Switch cryptid |
+| Y | Bandage (+40 HP) |
+
+A controller without X, Y, L and R (MakeCode's, for one) can't press every
+choice, so there **A** picks the highlighted one.
 
 Then **ARE YOU SURE?** comes up, without saying what you picked: **A** for
 yes, **B** to cancel. After a switch is confirmed, move the arrow over the
 teammate to send in and press A.
 
 X, Y, L and R work on [Arcade Box](https://github.com/alex4acre/arcade-box)
-controllers that have them, such as Joy-Cons. In MakeCode, the d-pad does
-their jobs.
+controllers that have them, such as Joy-Cons.
 
 ### With two controllers
 

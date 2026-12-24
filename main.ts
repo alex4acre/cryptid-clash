@@ -50,9 +50,9 @@ function titleScreen() {
 function howToPlay() {
     const pages = [
         ["THE TEAMS", "Each player picks 3 cryptids. Rare ones are tougher but cost more points. A team can spend 7 points."],
-        ["EACH ROUND", "Every button is a choice: A, B, L and R are your moves, X switches cryptid and Y is a bandage. Then A if you're sure, B to cancel."],
+        ["EACH ROUND", "Arrows show what a choice does. A, B, L and R are your moves, X switches and Y is a bandage. Then A if you're sure, B to cancel."],
         ["NO PEEKING!", "When the pass screen comes up, hand over the device. The other player holds A to start their turn."],
-        ["2 PLAYERS", "With 2 controllers you both pick at the same time. No L, R, X or Y? Use left, right, up and down instead."],
+        ["2 PLAYERS", "With 2 controllers you both pick at the same time. No L, R, X or Y? Highlight a choice and press A."],
         ["TYPES", "Sky beats Woods. Woods beats Swamp. Swamp beats Water. Water beats Prehistoric. Prehistoric beats Sky."],
         ["WINNING", "Knock out all 3 of the other team's cryptids to win. Switching and bandages use your turn."]
     ]
@@ -262,62 +262,59 @@ function confirm(): boolean {
     }
 }
 
-// One player picks with the shared controller. Every button is one choice
-// (see Keys in ui.ts), and each asks ARE YOU SURE?
+// One player picks with the shared controller. The d-pad highlights a choice
+// to show what it does; each button is one choice (see Keys in ui.ts), or A
+// picks the highlighted one on a controller without X, Y, L and R. Every
+// choice asks ARE YOU SURE?
 function chooseAction(b: Battle, p: number): BattleAction {
     View.viewer = p
     UI.show(View.paint)
     const f = b.active(p)
     const s = f.species
+    const badges = Keys.direct(-1)
+    let cur = 0
     let oops = 0
     let oopsText = ""
     const paintMain = function (img: Image) {
-        if (oops > 0 && game.runtime() - oops < 1200) UI.text(img, oopsText, 5, 80, UI.RED)
-        else {
-            UI.text(img, Battle.label(p) + ": " + s.shortName, 5, 80, UI.YELLOW)
+        const why = Pick.choiceProblem(b, p, cur)
+        if (oops > 0 && game.runtime() - oops < 1200) img.print(oopsText, 2, 80, UI.RED, image.font5)
+        else if (why != "") img.print(why, 2, 80, UI.RED, image.font5)
+        else if (cur < 4) {
+            const m = s.moves[cur]
             const mult = Rules.multiplier(s.ctype, b.active(1 - p).species.ctype)
-            if (mult > 1) img.print("STRONG", 122, 81, UI.GREEN, image.font5)
-            else if (mult < 1) img.print("WEAK", 134, 81, UI.ORANGE, image.font5)
+            let line = m.isDefend() ? "DEFEND" : "HITS " + Pick.damageNow(b, p, m) + ", " + m.accuracy + "% TO HIT"
+            img.print(line, 2, 80, UI.TAN, image.font5)
+            if (!m.isDefend() && mult != 1) img.print(mult > 1 ? "STRONG" : "WEAK", mult > 1 ? 122 : 134, 80, mult > 1 ? UI.GREEN : UI.ORANGE, image.font5)
+            img.print(Data.effectText(m.effect).toUpperCase(), 2, 86, UI.CYAN, image.font5)
+        } else {
+            const info = Pick.choiceInfo(b, p, cur)
+            img.print(info[0] + ", " + info[1], 2, 80, UI.TAN, image.font5)
+            img.print(cur == 4 ? "THEN PICK WHO GOES IN" : "USES YOUR TURN", 2, 86, UI.CYAN, image.font5)
         }
-        for (let i = 0; i < 4; i++)
-            Keys.row(img, i % 2 == 0 ? 0 : 80, 90 + (i >> 1) * 10, Keys.move(-1, i), s.moves[i].name, b.moveProblem(p, i) == "")
-        Keys.row(img, 0, 110, Keys.swap(-1), "SWITCH", Pick.switchProblem(b, p) == "")
-        Keys.row(img, 80, 110, Keys.bandage(-1), "BANDAGE x" + b.sides[p].bandages, b.bandageProblem(p) == "")
+        for (let i = 0; i < 6; i++)
+            Keys.row(img, i % 2 == 0 ? 0 : 80, 93 + (i >> 1) * 9, 80, i, Pick.choiceName(b, p, i),
+                Pick.choiceProblem(b, p, i) == "", i == cur, badges)
     }
     const refuse = function (why: string) {
         oops = game.runtime()
-        oopsText = why
+        oopsText = why.toUpperCase()
         Sfx.error()
     }
     while (true) {
         View.panel = paintMain
         Input.settle()
         const k = Input.next()
-        let a: BattleAction = null
-        for (let i = 0; i < 4; i++) {
-            if (k != Keys.move(-1, i)) continue
-            const why = b.moveProblem(p, i)
-            if (why != "") refuse(why)
-            else {
-                Sfx.move()
-                if (confirm()) a = new BattleAction(ActionKind.Move, i)
-            }
-        }
-        if (k == Keys.swap(-1)) {
-            const why = Pick.switchProblem(b, p)
-            if (why != "") refuse(why)
-            else {
-                Sfx.move()
-                if (confirm()) a = teamMenu(b, p, false)
-            }
-        } else if (k == Keys.bandage(-1)) {
-            const why = b.bandageProblem(p)
-            if (why != "") refuse(why)
-            else {
-                Sfx.move()
-                if (confirm()) a = new BattleAction(ActionKind.Bandage, 0)
-            }
-        }
+        if (k == Input.LEFT || k == Input.RIGHT) { cur ^= 1; Sfx.move(); continue }
+        if (k == Input.UP) { cur = (cur + 4) % 6; Sfx.move(); continue }
+        if (k == Input.DOWN) { cur = (cur + 2) % 6; Sfx.move(); continue }
+        const i = badges ? Keys.choiceFor(k) : k == Input.A ? cur : -1
+        if (i < 0) continue
+        cur = i
+        const why = Pick.choiceProblem(b, p, i)
+        if (why != "") { refuse(why); continue }
+        Sfx.move()
+        if (!confirm()) continue
+        const a = i == 4 ? teamMenu(b, p, false) : Pick.choice(i)
         if (a) {
             Sfx.confirm()
             View.panel = null

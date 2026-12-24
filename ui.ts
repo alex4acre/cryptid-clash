@@ -81,46 +81,41 @@ namespace Input {
 //   A, B, L, R   the four moves
 //   X            switch cryptid
 //   Y            bandage
-// A controller without X, Y, L and R uses the d-pad for them instead:
-// left and right for the last two moves, up to switch, down for a bandage.
+// The d-pad only moves the highlight, to show what a choice does. A
+// controller without X, Y, L and R (MakeCode's, for one) can't press every
+// choice, so there A chooses whatever is highlighted.
 namespace Keys {
-    // p is 0 or 1, or -1 for either controller
-    function extra(p: number, name: string): boolean {
-        if (p < 0) return ArcadeBox.has(0, name) || ArcadeBox.has(1, name)
-        return ArcadeBox.has(p, name)
-    }
-    export function move(p: number, i: number): number {
-        if (i == 0) return Input.A
-        if (i == 1) return Input.B
-        if (i == 2) return extra(p, "l") ? Input.L : Input.LEFT
-        return extra(p, "r") ? Input.R : Input.RIGHT
-    }
-    export function swap(p: number): number { return extra(p, "x") ? Input.X : Input.UP }
-    export function bandage(p: number): number { return extra(p, "y") ? Input.Y : Input.DOWN }
+    const BUTTONS = [Input.A, Input.B, Input.L, Input.R, Input.X, Input.Y]
+    const NAMES = ["A", "B", "L", "R", "X", "Y"]
 
-    export function label(k: number): string {
-        if (k == Input.A) return "A"
-        if (k == Input.B) return "B"
-        if (k == Input.X) return "X"
-        if (k == Input.Y) return "Y"
-        if (k == Input.L) return "L"
-        if (k == Input.R) return "R"
-        if (k == Input.LEFT) return "<"
-        if (k == Input.RIGHT) return ">"
-        if (k == Input.UP) return "^"
-        return "v"
+    // Whether every choice has its own button. p is 0 or 1, or -1 for either controller.
+    export function direct(p: number): boolean {
+        for (const n of ["l", "r", "x", "y"]) {
+            const has = p < 0 ? ArcadeBox.has(0, n) || ArcadeBox.has(1, n) : ArcadeBox.has(p, n)
+            if (!has) return false
+        }
+        return true
     }
 
-    // A little button with the letter on it, 6 wide and 9 high
-    export function badge(img: Image, x: number, y: number, k: number, ok: boolean) {
-        img.fillRect(x, y, 6, 9, ok ? UI.YELLOW : UI.DARK)
-        img.print(label(k), x + 1, y + 1, UI.BLACK, image.font8)
-    }
+    // The button for choice i (0-3 the moves, 4 switch, 5 bandage)
+    export function button(i: number): number { return BUTTONS[i] }
 
-    // A badge and what it does
-    export function row(img: Image, x: number, y: number, k: number, text: string, ok: boolean) {
-        badge(img, x, y, k, ok)
-        img.print(text, x + 7, y + 1, ok ? UI.WHITE : UI.DARK, image.font8)
+    // Which choice button k is for, or -1
+    export function choiceFor(k: number): number { return BUTTONS.indexOf(k) }
+
+    // One choice: its button's badge (when it has its own button) and name.
+    // The highlighted one is lit up.
+    export function row(img: Image, x: number, y: number, w: number, i: number, text: string,
+        ok: boolean, lit: boolean, badges: boolean) {
+        if (lit) img.fillRect(x, y - 1, w, 11, UI.DARK)
+        let tx = x + 2
+        if (badges) {
+            img.fillRect(x, y, 7, 9, ok ? UI.YELLOW : lit ? UI.MAUVE : UI.DARK)
+            img.print(NAMES[i], x + 1, y + 1, UI.BLACK, image.font8)
+            tx = x + 8
+        }
+        const c = lit ? (ok ? UI.YELLOW : UI.MAUVE) : ok ? UI.WHITE : UI.DARK
+        img.print(text, tx, y + 1, c, image.font8)
     }
 }
 

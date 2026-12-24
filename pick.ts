@@ -1,7 +1,9 @@
 // Two controllers: both players choose at the same time on one screen, each
-// on their own half. Every button is one choice (see Keys in ui.ts): A, B, L
-// and R are the moves, X switches cryptid and Y is a bandage. Then ARE YOU
-// SURE? asks for A to confirm or B to cancel. After a switch is confirmed,
+// on their own half. Up and down highlight a choice to show what it does.
+// Every button is one choice (see Keys in ui.ts): A, B, L and R are the
+// moves, X switches cryptid and Y is a bandage; without those buttons, A
+// picks the highlighted one. Then ARE YOU SURE? asks for A to confirm or B
+// to cancel. After a switch is confirmed,
 // the player points the arrow at the teammate to send in.
 //
 // Once a player is sure, their half only says READY!, so the choice can't be
@@ -18,6 +20,7 @@ namespace Pick {
 
     class Chooser {
         mode: number
+        cur: number                     // the highlighted choice, 0-5
         mate: number                    // which of the two teammates, in SWITCH
         pending: BattleAction           // what ARE YOU SURE? is about (it isn't shown); a switch has index -1
         oops: number                    // when they last tried something not allowed
@@ -25,6 +28,7 @@ namespace Pick {
         before: number                  // buttons held last time
         constructor(held: number) {
             this.mode = MENU
+            this.cur = 0
             this.mate = 0
             this.pending = null
             this.oops = 0
@@ -45,12 +49,39 @@ namespace Pick {
         return "No one to switch in"
     }
 
-    // The action a button press in the menu asks for, or null
-    function forKey(b: Battle, p: number, k: number): BattleAction {
-        for (let i = 0; i < 4; i++) if (k == Keys.move(p, i)) return new BattleAction(ActionKind.Move, i)
-        if (k == Keys.swap(p)) return new BattleAction(ActionKind.Swap, -1)
-        if (k == Keys.bandage(p)) return new BattleAction(ActionKind.Bandage, 0)
-        return null
+    // The six choices: 0-3 the moves, 4 switch (index -1 until a teammate is
+    // picked), 5 bandage
+    export function choice(i: number): BattleAction {
+        if (i < 4) return new BattleAction(ActionKind.Move, i)
+        if (i == 4) return new BattleAction(ActionKind.Swap, -1)
+        return new BattleAction(ActionKind.Bandage, 0)
+    }
+
+    export function choiceName(b: Battle, p: number, i: number): string {
+        if (i < 4) return b.active(p).species.moves[i].name
+        if (i == 4) return "SWITCH"
+        return "BANDAGE x" + b.sides[p].bandages
+    }
+
+    export function choiceProblem(b: Battle, p: number, i: number): string {
+        return problem(b, p, choice(i))
+    }
+
+    // What a move would do to the cryptid it faces now
+    export function damageNow(b: Battle, p: number, m: Move): number {
+        const mult = Rules.multiplier(b.active(p).species.ctype, b.active(1 - p).species.ctype)
+        return Rules.damage(m.power, mult, b.active(p).rattled, false)
+    }
+
+    // Two short lines about what choice i does, for half the screen
+    export function choiceInfo(b: Battle, p: number, i: number): string[] {
+        const f = b.active(p)
+        if (i == 4) return ["SEND IN A", "TEAMMATE"]
+        if (i == 5) return ["HEALS +" + Math.min(Rules.BANDAGE_HEAL, f.species.hp - f.hp) + " HP", b.sides[p].bandages + " LEFT"]
+        const m = f.species.moves[i]
+        const tags = ["", "GOES FIRST", "DODGES ALL", "HALF DAMAGE", "SCARES FOE", "HEALS YOU", "HURTS YOU TOO", "TIRED AFTER"]
+        if (m.isDefend()) return ["DEFEND", tags[m.effect]]
+        return ["HITS " + damageNow(b, p, m) + " " + m.accuracy + "%", tags[m.effect]]
     }
 
     function problem(b: Battle, p: number, a: BattleAction): string {
@@ -68,12 +99,18 @@ namespace Pick {
     // Handles one new button press for player p.
     function press(b: Battle, p: number, c: Chooser, k: number, acts: BattleAction[]) {
         if (c.mode == MENU) {
-            const a = forKey(b, p, k)
-            if (!a) return
-            const why = problem(b, p, a)
+            if (k == Input.UP || k == Input.DOWN) {
+                c.cur = (c.cur + (k == Input.UP ? 5 : 1)) % 6
+                Sfx.move()
+                return
+            }
+            const i = Keys.direct(p) ? Keys.choiceFor(k) : k == Input.A ? c.cur : -1
+            if (i < 0) return
+            c.cur = i
+            const why = choiceProblem(b, p, i)
             if (why != "") refuse(c, why)
             else {
-                c.pending = a
+                c.pending = choice(i)
                 c.mode = SURE
                 Sfx.move()
             }
@@ -143,19 +180,6 @@ namespace Pick {
         return acts
     }
 
-    // A move's numbers, short enough for half the screen
-    export function moveDetail(m: Move): string {
-        if (m.effect == Effect.Evade) return "DODGE"
-        if (m.effect == Effect.Guard) return "GUARD"
-        let tag = ""
-        if (m.effect == Effect.First) tag = " FAST"
-        else if (m.effect == Effect.Rattle) tag = " SCARE"
-        else if (m.effect == Effect.Drain) tag = " HEAL"
-        else if (m.effect == Effect.Recoil) tag = " OUCH"
-        else if (m.effect == Effect.Tired) tag = " TIRED"
-        return "POW " + m.power + " HIT " + m.accuracy + "%" + tag
-    }
-
     function small(img: Image, s: string, x: number, y: number, c: number) {
         const lines = UI.wrap(s.toUpperCase(), 13)
         for (let i = 0; i < lines.length && i < 2; i++) img.print(lines[i], x, y + i * 7, c, image.font5)
@@ -183,11 +207,17 @@ namespace Pick {
         let statusColor = UI.blink() ? UI.YELLOW : UI.WHITE
 
         if (c.mode == MENU) {
-            for (let i = 0; i < 4; i++) Keys.row(img, x, 25 + i * 12, Keys.move(p, i), s.moves[i].name, b.moveProblem(p, i) == "")
-            Keys.row(img, x, 73, Keys.swap(p), "SWITCH", switchProblem(b, p) == "")
-            Keys.row(img, x, 85, Keys.bandage(p), "BANDAGE x" + b.sides[p].bandages, b.bandageProblem(p) == "")
+            const badges = Keys.direct(p)
+            for (let i = 0; i < 6; i++)
+                Keys.row(img, x, 25 + i * 12, W, i, choiceName(b, p, i), choiceProblem(b, p, i) == "", i == c.cur, badges)
+            const why = choiceProblem(b, p, c.cur)
             if (wrong) small(img, c.oopsText, x + 1, 97, UI.RED)
-            else img.print("PRESS ONE!", x + 1, 98, UI.MAUVE, image.font5)
+            else if (why != "") small(img, why, x + 1, 97, UI.RED)
+            else {
+                const info = choiceInfo(b, p, c.cur)
+                img.print(info[0], x + 1, 97, UI.TAN, image.font5)
+                img.print(info[1], x + 1, 104, UI.CYAN, image.font5)
+            }
         } else if (c.mode == SURE) {
             centerText(img, "ARE YOU", x, 36, UI.YELLOW)
             centerText(img, "SURE?", x, 48, UI.YELLOW)

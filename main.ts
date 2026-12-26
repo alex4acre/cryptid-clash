@@ -7,10 +7,14 @@
 
 // ---------------------------------------------------------------- title
 let together = false            // a controller each, so nobody passes the device
+let vsCpu = false               // player 2 is the computer (cpu.ts)
+let cpuLevel = Cpu.HARD
+const cpuRng = new Rng(randint(1, 2000000000))
 
 function titleScreen() {
     Tunes.play(Tunes.TITLE)
-    const items = ["1 Controller", "2 Controllers", "How to Play"]
+    const items = ["vs CPU", "1 Controller", "2 Controllers", "How to Play"]
+    const hints = ["Play the computer", "Pass it to each other", "Pick at the same time", "Learn the rules"]
     let cur = 0
     const showTitle = function () {
         UI.show(function (img: Image) {
@@ -21,11 +25,11 @@ function titleScreen() {
             img.drawTransparentImage(Art.THUNDERBIRD, 2, 52)
             img.drawTransparentImage(UI.flipped(Art.BIGFOOT), 124, 52)
             for (let i = 0; i < items.length; i++) {
-                const y = 56 + i * 12
+                const y = 52 + i * 11
                 UI.text(img, items[i], 45, y, cur == i ? UI.YELLOW : UI.WHITE)
                 if (cur == i) UI.text(img, ">", 37, y, UI.YELLOW)
             }
-            UI.center(img, cur == 0 ? "Pass it to each other" : cur == 1 ? "Pick at the same time" : "Learn the rules", 100, UI.MAUVE)
+            UI.center(img, hints[cur], 100, UI.MAUVE)
             UI.center(img, "Arrows + A to choose", 110, UI.DARK)
         })
     }
@@ -34,15 +38,42 @@ function titleScreen() {
     while (true) {
         const k = Input.next()
         if (k == Input.UP || k == Input.DOWN) {
-            cur = (cur + (k == Input.DOWN ? 1 : 2)) % 3
+            cur = (cur + (k == Input.DOWN ? 1 : items.length - 1)) % items.length
             Sfx.move()
         } else if (k == Input.A) {
             Sfx.confirm()
-            together = cur == 1
-            if (cur == 0 || cur == 1 && Pick.join()) return
-            if (cur == 2) howToPlay()
+            vsCpu = cur == 0
+            together = cur == 2
+            Battle.vsCpu = vsCpu
+            if (cur == 0 && chooseLevel() || cur == 1 || cur == 2 && Pick.join()) return
+            if (cur == 3) howToPlay()
             showTitle()
             Input.settle()
+        }
+    }
+}
+
+// Easy or Hard. Returns false if they go back.
+function chooseLevel(): boolean {
+    let cur = cpuLevel
+    UI.show(function (img: Image) {
+        img.fill(UI.BLACK)
+        UI.bigCenter(img, "VS CPU", 8, UI.YELLOW, UI.DARK)
+        img.drawTransparentImage(Art.THUNDERBIRD, 8, 34)
+        img.drawTransparentImage(UI.flipped(Art.sprite("yeti")), 120, 34)
+        for (let i = 0; i < 2; i++) UI.button(img, 46, 40 + i * 18, 68, 14, Cpu.LEVEL_NAMES[i].toUpperCase(), i == cur, true)
+        UI.center(img, cur == Cpu.EASY ? "Good for learning" : "Plays to win!", 84, UI.MAUVE)
+        UI.center(img, "A: start   B: back", 108, UI.DARK)
+    })
+    Input.settle()
+    while (true) {
+        const k = Input.next()
+        if (k == Input.UP || k == Input.DOWN) { cur = 1 - cur; Sfx.move() }
+        else if (k == Input.B) { Sfx.back(); return false }
+        else if (k == Input.A) {
+            Sfx.confirm()
+            cpuLevel = cur
+            return true
         }
     }
 }
@@ -188,7 +219,8 @@ function reveal(teams: Species[][]) {
         img.drawLine(80, 12, 80, 100, UI.DARK)
         for (let p = 0; p < 2; p++) {
             const x0 = p * 80
-            UI.text(img, "PLAYER " + (p + 1), x0 + 16, 13, UI.WHITE)
+            const who = p == 1 && vsCpu ? "CPU" : "PLAYER " + (p + 1)
+            UI.text(img, who, x0 + 40 - who.length * 3, 13, UI.WHITE)
             for (let i = 0; i < 3; i++) {
                 const s = teams[p][i]
                 const y = 23 + i * 26
@@ -506,9 +538,9 @@ const RESULT_TITLE = 2
 function runBattle(teams: Species[][], rematch: boolean): number {
     const b = new Battle(teams[0], teams[1], randint(1, 2000000000))
     b.firstPicker = 1                  // Player 2 holds the device after picking a team
-    if (rematch && !together) passScreen(1)
+    if (rematch && !together && !vsCpu) passScreen(1)
     View.sync(b)
-    View.viewer = together ? 0 : 1
+    View.viewer = together || vsCpu ? 0 : 1
     UI.show(View.paint)
     Tunes.play(Tunes.BATTLE)
     View.hidden[0] = true
@@ -525,7 +557,10 @@ function runBattle(teams: Species[][], rematch: boolean): number {
         let acts: BattleAction[] = [null, null]
         View.sync(b)
         if (together) acts = Pick.both(b)
-        else {
+        else if (vsCpu) {
+            acts[0] = chooseAction(b, 0)
+            acts[1] = Cpu.choose(b, 1, cpuLevel, cpuRng)
+        } else {
             acts[first] = chooseAction(b, first)
             passScreen(second)
             acts[second] = chooseAction(b, second)
@@ -540,11 +575,17 @@ function runBattle(teams: Species[][], rematch: boolean): number {
         // knocked-out cryptids are replaced openly, next round's first picker first
         for (const p of [b.firstPicker, 1 - b.firstPicker]) {
             if (!b.needsReplacement(p)) continue
-            if (together) Input.who = p
-            const a = teamMenu(b, p, true)
-            Input.who = -1
-            b.replaceKnockedOut(p, a.index)
-            View.slot[p] = a.index
+            let slot = 0
+            if (vsCpu && p == 1) {
+                pause(400)
+                slot = Cpu.replacement(b, p, cpuLevel, cpuRng)
+            } else {
+                if (together) Input.who = p
+                slot = teamMenu(b, p, true).index
+                Input.who = -1
+            }
+            b.replaceKnockedOut(p, slot)
+            View.slot[p] = slot
             View.panel = null
             View.note(Battle.label(p) + " sends out " + b.active(p).species.shortName + "!")
             slideIn(p)
@@ -562,8 +603,8 @@ function winnerScreen(b: Battle): number {
     UI.show(function (img: Image) {
         img.fill(UI.BLACK)
         for (let i = 0; i < 24; i++) img.setPixel((i * 41 + 7) % 160, (i * 29 + 3) % 40, UI.blink() == (i % 2 == 0) ? UI.YELLOW : UI.DARK)
-        UI.bigCenter(img, "PLAYER " + (w + 1), 8, w == 0 ? UI.CYAN : UI.ORANGE, UI.DARK)
-        UI.bigCenter(img, "WINS!", 26, UI.YELLOW, UI.DARK)
+        UI.bigCenter(img, vsCpu ? (w == 0 ? "YOU" : "CPU") : "PLAYER " + (w + 1), 8, w == 0 ? UI.CYAN : UI.ORANGE, UI.DARK)
+        UI.bigCenter(img, vsCpu && w == 0 ? "WIN!" : "WINS!", 26, UI.YELLOW, UI.DARK)
         const team = b.sides[w].team
         for (let i = 0; i < 3; i++) {
             const s = team[i].species
@@ -595,6 +636,13 @@ control.runInParallel(function () {
             if (result == RESULT_NEW_TEAMS) {
                 Tunes.play(Tunes.TITLE)
                 teams = [null, null]
+                if (vsCpu) {
+                    teams[0] = pickTeam(0)
+                    teams[1] = Cpu.team(Data.roster(), cpuLevel, cpuRng)
+                    reveal(teams)
+                    result = runBattle(teams, false)
+                    continue
+                }
                 teams[firstTeam] = pickTeam(firstTeam)
                 if (!together) passScreen(1)
                 teams[1 - firstTeam] = pickTeam(1 - firstTeam)

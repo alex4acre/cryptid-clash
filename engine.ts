@@ -102,7 +102,9 @@ class Battle {
 
     active(p: number): Fighter { return this.sides[p].fighter() }
 
-    static label(p: number): string { return "P" + (p + 1) }
+    // "P1" and "P2", or "CPU" for player 2 against the computer (Battle.vsCpu)
+    static label(p: number): string { return p == 1 && Battle.vsCpu ? "CPU" : "P" + (p + 1) }
+    static vsCpu = false
 
     name(p: number, f: Fighter): string {
         return Battle.label(p) + " " + f.species.shortName

@@ -9,6 +9,7 @@
         "rules.ts",
         "data.ts",
         "engine.ts",
+        "cpu.ts",
         "art.ts",
         "tunes.ts",
         "ui.ts",

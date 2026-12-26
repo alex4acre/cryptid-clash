@@ -1,7 +1,7 @@
 // Phase 1 checks for the Cryptid Clash engine. Run: cd tools && npm install && npm test
 const assert = require("assert")
 const E = require("./load.js")()
-const { Rules, Data, Move, Species, Battle, BattleAction, CType, Effect, ActionKind, Rarity, EvKind } = E
+const { Rules, Data, Move, Species, Battle, BattleAction, Cpu, Rng, CType, Effect, ActionKind, Rarity, EvKind } = E
 
 let passed = 0
 const failures = []
@@ -452,6 +452,45 @@ test("the same seed and actions always give the same result", () => {
 
 test("10,000 battles with random legal actions all finish without errors", () => {
     for (let s = 1; s <= 10000; s++) randomBattle(s, s + 100000)
+})
+
+// ---------------------------------------------------------------- CPU
+// One CPU battle: returns the winner. levels[p] is player p's CPU level.
+function cpuBattle(seed, levels) {
+    const rng = new Rng(seed)
+    const roster = Data.roster()
+    const teams = [Cpu.team(roster, levels[0], rng), Cpu.team(roster, levels[1], rng)]
+    for (const t of teams) assert.ok(Rules.isLegalTeam(t), t.map(s => s.id).join())
+    const b = new Battle(teams[0], teams[1], seed * 7 + 1)
+    while (b.winner < 0) {
+        assert.ok(b.round < 200, "battle runs forever")
+        const acts = [0, 1].map(p => Cpu.choose(b, p, levels[p], rng))
+        for (let p = 0; p < 2; p++) assert.strictEqual(b.problem(p, acts[p]), "", "CPU chose something not allowed")
+        b.resolveRound(acts[0], acts[1])
+        for (const p of [0, 1]) {
+            if (!b.needsReplacement(p)) continue
+            const i = Cpu.replacement(b, p, levels[p], rng)
+            assert.ok(i >= 0 && !b.sides[p].team[i].isOut(), "CPU sent in a knocked-out cryptid")
+            b.replaceKnockedOut(p, i)
+        }
+    }
+    return b.winner
+}
+
+test("the CPU makes legal teams, choices and replacements, at both levels", () => {
+    for (let s = 1; s <= 300; s++) cpuBattle(s, [s % 2, (s >> 1) % 2])
+})
+
+test("Hard CPU beats Easy CPU most of the time", () => {
+    let hard = 0
+    const N = 1000
+    for (let s = 1; s <= N; s++) {
+        const hardSide = s % 2
+        const levels = hardSide ? [Cpu.EASY, Cpu.HARD] : [Cpu.HARD, Cpu.EASY]
+        if (cpuBattle(s, levels) == hardSide) hard++
+    }
+    console.log("    Hard beat Easy in " + Math.round(hard * 100 / N) + "% of battles")
+    assert.ok(hard > N * 0.6, "only " + hard)
 })
 
 // ---------------------------------------------------------------- report
